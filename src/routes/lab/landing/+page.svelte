@@ -38,16 +38,14 @@
 
 	// Scroll timing knobs:
 	const ARCH_DONE = 0.45; // share of the first screen of scrolling it takes the arch to fill the screen
-	const GRID_OVERLAP = 80; // vh the grid is pulled up into the hero; higher = photos rise sooner
+	const GRID_DELAY = 0; // extra t after the window covers the screen before the grid starts (negative = before)
+	const GRID_ZOOM_FROM = 0.6; // grid size when it starts rising
+	const GRID_ZOOM_DONE = 1; // share of the grid's rise at which it reaches full size (and stops growing)
+	const GRID_FADE = 0.25; // share of the grid's rise it takes to fade in
 
 	// The hero is pinned for one screen of scrolling; t runs 0..1 over it.
 	const t = $derived(Math.min(Math.max(scrollY / innerHeight, 0), 1));
 
-	// The grid enters at tIn (its top reaches the bottom of the screen) and would only reach the top of the
-	// screen after the pin ends. Lift it a little faster than the scroll so it reaches the top exactly at t = 1.
-	const tIn = 1 - GRID_OVERLAP / 100;
-	const maxLift = $derived(tIn * innerHeight);
-	const gridLift = $derived(maxLift * Math.min(Math.max((t - tIn) / (1 - tIn), 0), 1));
 
 	// Smaller pieces on phones so the arch shows real stained glass; they shrink further as the arch opens.
 	const extra = $derived({
@@ -60,7 +58,7 @@
 
 	// The arch grows from its spot until it covers the screen, done at ARCH_DONE so the grid can rise into it.
 	// Real width/height (not a transform) keeps the lead 6px.
-	const arch = $derived.by(() => {
+	function archAt(t: number) {
 		const W = innerWidth, H = innerHeight;
 		const h0 = md.current ? Math.min(0.78 * H, (0.42 * W) / 0.75) : Math.min(0.42 * H, (0.8 * W) / 0.75);
 		const c0 = md.current ? [0.75 * W, 0.5 * H] : [0.5 * W, 80 + h0 / 2];
@@ -68,11 +66,51 @@
 		const a = Math.min(t / ARCH_DONE, 1);
 		const e = a * a; // starts slow, then opens up
 		const h = h0 + (h1 - h0) * e;
-		const w = 0.75 * h, x = c0[0] + (W / 2 - c0[0]) * e, y = c0[1] + (H / 2 + 0.2 * h1 - c0[1]) * e;
+		return { h, w: 0.75 * h, x: c0[0] + (W / 2 - c0[0]) * e, y: c0[1] + (H / 2 + 0.2 * h1 - c0[1]) * e };
+	}
+	const arch = $derived.by(() => {
+		const { h, w, x, y } = archAt(t);
 		// The plaster is the screen with this arch cut out (even-odd hole).
 		const l = x - w / 2, r = x + w / 2, top = y - h / 2, b = y + h / 2, rad = w / 2;
-		const clip = `path(evenodd, "M0 0H${W}V${H}H0Z M${l} ${b}V${top + rad}A${rad} ${rad} 0 0 1 ${r} ${top + rad}V${b}Z")`;
+		const clip = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${l} ${b}V${top + rad}A${rad} ${rad} 0 0 1 ${r} ${top + rad}V${b}Z")`;
 		return { h, w, x, y, clip };
+	});
+
+	// The first t at which the arch shape covers all four screen corners: from here you only see glass.
+	const tCover = $derived.by(() => {
+		const W = innerWidth, H = innerHeight;
+		for (let i = 0; i <= 100; i++) {
+			const { h, w, x, y } = archAt(i / 100);
+			const domeY = y - h / 2 + w / 2, rad = w / 2;
+			const sides = x - w / 2 <= 0 && x + w / 2 >= W && y + h / 2 >= H;
+			const corners = domeY <= 0 || (Math.hypot(x, domeY) <= rad && Math.hypot(W - x, domeY) <= rad);
+			if (sides && corners) return i / 100;
+		}
+		return ARCH_DONE;
+	});
+
+	// Rise curve: 0 -> 1 over u, starting at rest and ending at speed m, so it hands over to normal
+	// scrolling without a speed jump.
+	const rise = (u: number, m: number) => (m - 2) * u ** 3 + (3 - m) * u ** 2;
+
+	// The grid is laid out with its top one screen down; its natural top on screen is H * (1 - t) during the pin.
+	// Pick where its (unscaled) top should be (Y), a scale k around screen point O, and solve the CSS transform.
+	// After the window covers the screen the grid rises and grows from GRID_ZOOM_FROM, as if you fly through
+	// the window toward it.
+	const grid = $derived.by(() => {
+		const W = innerWidth, H = innerHeight;
+		const start = Math.min(Math.max(tCover + GRID_DELAY, 0), 0.95);
+		const u = Math.min(Math.max((t - start) / (1 - start), 0), 1);
+		const g = rise(u, 1 - start);
+		const Y = H * (1 - g);
+		const z = Math.min(u / GRID_ZOOM_DONE, 1);
+		const k = GRID_ZOOM_FROM + (1 - GRID_ZOOM_FROM) * (1 - (1 - z) ** 2); // eases out into full size
+		const left = (W - Math.min(W, 1365)) / 2;
+		return {
+			transform: `translateY(${Y - H * (1 - t)}px) scale(${k})`,
+			origin: `${W / 2 - left}px 0px`, // grows from its top centre
+			opacity: Math.min(1, u / GRID_FADE)
+		};
 	});
 
 	// Limewash plaster: soft darker clouds from SVG noise, rendered once as a tile and multiplied over the plaster colour.
@@ -135,13 +173,14 @@
 			</div>
 		</section>
 
-		<!-- pulled up GRID_OVERLAP vh so the first photos rise while the window is still opening; the lift makes it
-		     catch up with the top of the screen by the end of the pin (bottom margin gives the lift's space back) -->
+		<!-- pulled up a full screen; the transform from `grid` places it during the pin -->
 		<section
 			class="relative z-10 mx-auto w-full max-w-[1365px]"
-			style:margin-top="-{GRID_OVERLAP}vh"
-			style:margin-bottom="calc(4vw - {maxLift}px)"
-			style:transform="translateY(-{gridLift}px)"
+			style:margin-top="-100vh"
+			style:margin-bottom="4vw"
+			style:transform={grid.transform}
+			style:transform-origin={grid.origin}
+			style:opacity={grid.opacity}
 		>
 			<div class="flex">
 				{#each columns as col, c (c)}
