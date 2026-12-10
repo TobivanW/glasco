@@ -75,7 +75,7 @@
 				s.u_lightCol = [1, 0.6, 0.25]; // warm candle yellow
 				s.u_glow = 0.6;
 			}
-			s.u_light = [(s.u_light[0] * innerWidth) / innerHeight / 2, s.u_light[1]];
+			s.u_light = [(s.u_light[0] * canvas.clientWidth) / canvas.clientHeight / 2, s.u_light[1]];
 			// with a mouse the light follows the cursor (same units: offset from centre / screen height)
 			if (mouse) {
 				// snaps when close, so the light comes to rest and the glass stops redrawing
@@ -93,4 +93,5 @@
 
 <svelte:window {onscroll} {onpointermove} />
 
-<canvas bind:this={canvas} class="fixed inset-0 -z-10 h-full w-full"></canvas>
+<!-- 100lvh: stays the same size while a phone's browser bar slides away, so it never resizes mid-scroll -->
+<canvas bind:this={canvas} class="fixed top-0 left-0 -z-10 h-lvh w-full"></canvas>

@@ -26,7 +26,7 @@
 	afterNavigate(({ to }) => {
 		if (to?.url.hash !== '#work') return;
 		scrollTo(0, 0);
-		setTimeout(() => scrollTo({ top: window.innerHeight, behavior: 'smooth' }), 300);
+		setTimeout(() => scrollTo({ top: innerHeight, behavior: 'smooth' }), 300);
 	});
 
 	// 1 column on phones, 2 from md, 3 from lg; pieces dealt round-robin so reading order stays left to right.
@@ -38,6 +38,8 @@
 	});
 
 	let scrollY = $state(0);
+	// The full screen height (100lvh, as if the phone's browser bar were hidden), not window.innerHeight: it doesn't
+	// change while the bar slides away on scroll, so nothing recalculates or resizes mid-scroll.
 	let innerHeight = $state(1);
 	let innerWidth = $state(1);
 
@@ -159,7 +161,8 @@ const rise = (u: number, m: number) =>
 	});
 </script>
 
-<svelte:window bind:scrollY bind:innerHeight bind:innerWidth />
+<svelte:window bind:scrollY bind:innerWidth />
+<div class="pointer-events-none invisible fixed top-0 h-lvh w-0" bind:clientHeight={innerHeight}></div>
 
 <GlassBackdrop {keys} {extra} />
 
@@ -169,8 +172,8 @@ const rise = (u: number, m: number) =>
 
 	<main>
 		<!-- pinned for one screen: the arch opens up until you're inside the glass while the grid rises into it -->
-		<section class="relative h-[200vh]">
-			<div class="sticky top-0 h-screen overflow-hidden">
+		<section class="relative h-[200lvh]">
+			<div class="sticky top-0 h-lvh overflow-hidden">
 				<div
 					class="absolute inset-0 plaster"
 					style:clip-path={arch.clip}
@@ -185,7 +188,7 @@ const rise = (u: number, m: number) =>
 				></div>
 
 				<div
-					class={['relative z-10 flex h-full flex-col items-center justify-center px-[7%] text-center md:w-1/2 md:items-start md:pl-[8vw] md:text-left', t > 0.4 && 'pointer-events-none']}
+					class={['relative z-10 flex h-svh flex-col items-center justify-center px-[7%] text-center md:w-1/2 md:items-start md:pl-[8vw] md:text-left', t > 0.4 && 'pointer-events-none']}
 					style:padding-top={md.current ? null : `${archAt(0).h + 72 + 24}px`}
 					style:padding-bottom={md.current ? null : '56px'}
 					style:opacity={Math.max(0, 1 - t * 2.5)}
@@ -204,7 +207,7 @@ const rise = (u: number, m: number) =>
 				     where it would sit on the Let's connect button -->
 				<button
 					onclick={() => scrollTo({ top: innerHeight, behavior: 'smooth' })}
-					class={['absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500 hover:opacity-60 max-md:[@media(max-height:700px)]:hidden', scrollY > 20 && 'pointer-events-none opacity-0']}
+					class={['absolute bottom-[calc(100lvh-100svh+30px)] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500 hover:opacity-60 max-md:[@media(max-height:700px)]:hidden', scrollY > 20 && 'pointer-events-none opacity-0']}
 				>
 					<span class="hidden h-[26px] w-px bg-current md:block"></span>
 					<span class="text-[13px] leading-[120%] font-medium uppercase md:mt-3">Scroll</span>
@@ -216,7 +219,7 @@ const rise = (u: number, m: number) =>
 		<section
 			id="work"
 			class="relative z-10 mx-auto w-full max-w-[1365px]"
-			style:margin-top="-100vh"
+			style:margin-top="-100lvh"
 			style:margin-bottom="max(20px, 4vw)"
 			style:transform={grid.transform}
 			style:transform-origin={grid.origin}
@@ -285,6 +288,6 @@ const rise = (u: number, m: number) =>
 	</main>
 
 	<!-- a piece link (#slug) opens over the grid, not over the hero -->
-	<PieceDialog {pieces} bind:index={open} onlink={() => scrollTo(0, window.innerHeight)} />
+	<PieceDialog {pieces} bind:index={open} onlink={() => scrollTo(0, innerHeight)} />
 
 </div>
