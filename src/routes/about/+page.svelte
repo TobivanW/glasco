@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	// ponytail: about-page prototype with placeholder copy; the keys are the part to tune
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -70,7 +71,7 @@
 		<div class="{card} text-center">
 			<h2 class="mb-4 text-3xl font-semibold">Bring some light home</h2>
 			<div class="flex flex-wrap justify-center gap-3">
-				<Button size="lg" href="/lab/landing">See the pieces</Button>
+				<Button size="lg" href={resolve('/')}>See the pieces</Button>
 				<Button size="lg" variant="secondary">Commission a piece</Button>
 			</div>
 		</div>

@@ -2,6 +2,10 @@ import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-auto';
+import staticAdapter from '@sveltejs/adapter-static';
+
+// GitHub Pages demo: static build served from /<repo>. Set by .github/workflows/pages.yml.
+const pages = process.env.GITHUB_PAGES === 'true';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
@@ -20,7 +24,8 @@ export default defineConfig({
 			// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
 			// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
 			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-			adapter: adapter(),
+			adapter: pages ? staticAdapter({ fallback: '404.html' }) : adapter(),
+			paths: { base: pages ? ((process.env.BASE_PATH ?? '') as '' | `/${string}`) : '' },
 			experimental: { remoteFunctions: true }
 		})
 	],

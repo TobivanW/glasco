@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	// ponytail: design playground for picking the glass look; the shader is the reusable part
 	import { onMount } from 'svelte';
 	import { runGlass, palettes, presets, hex, type Params } from '#lib/glass/renderer.js';
@@ -53,7 +54,7 @@
 	<p class="fixed inset-0 grid place-items-center">WebGL2 isn't available in this browser.</p>
 {/if}
 
-<span class="fixed right-4 bottom-4 flex gap-2"><a href="/lab/landing" class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">Landing →</a><a href="/lab/about" class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">About →</a></span>
+<span class="fixed right-4 bottom-4 flex gap-2"><a href={resolve('/')} class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">Landing →</a><a href={resolve('/about')} class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">About →</a></span>
 
 <aside class="came fixed top-4 right-4 w-72 rounded-xl bg-card/90 text-sm shadow-xl backdrop-blur">
 	<button class="flex w-full items-center justify-between p-3 font-semibold" onclick={() => (panelOpen = !panelOpen)}>

@@ -23,5 +23,3 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 tmp
-# Local placeholder photos, not for the repo
-/static/placeholder
