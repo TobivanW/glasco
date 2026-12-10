@@ -1,0 +1,67 @@
+import { vert, frag } from './shader.js';
+
+export const palettes: Record<string, string[]> = {
+	'Sunset window': ['#1f3fbf', '#d62f2f', '#e9b44c', '#2bb3b1', '#1b2a6b', '#f1e9d2'],
+	Iridescent: ['#cfe8f0', '#d9c8f0', '#c8f0dc', '#f6d3dc', '#b9d4f5', '#f3f0e6'],
+	Cobalt: ['#1c3fd6', '#2f56e8', '#3a4fc9', '#5b79f0', '#2741a8', '#6d6ff2'],
+	Teal: ['#1aa59a', '#27b5a8', '#12807a', '#3cc4b6', '#1e9c8f', '#5fd0c4'],
+	Garden: ['#2f9e44', '#63b52f', '#a9c23f', '#1f7a3a', '#c9d98a', '#e4ecd8'],
+	Ember: ['#c8102e', '#e8432c', '#f07a2a', '#a50f2a', '#d9381e', '#f2a03d'],
+	Blush: ['#f4c6cf', '#efb3c0', '#f8d8de', '#e9a3b3', '#f6cdd5', '#fbe4e8'],
+	Brand: ['#2a4fd1', '#6f78d6', '#2aa29a', '#3f9a4f', '#e8b44a', '#d23b30']
+};
+
+export const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+const ints = new Set(['u_style', 'u_style2']);
+
+/** Uniform values keyed by name (u_*); `u_res` and `u_time` are set for you. Lead width is in CSS px. */
+export type Uniforms = Record<string, number | number[]>;
+
+/** Full-screen glass on a canvas. Calls `frame` every animation frame for uniforms. Returns a stop function, or null without WebGL2. */
+export function runGlass(canvas: HTMLCanvasElement, frame: (t: number) => Uniforms): (() => void) | null {
+	const gl = canvas.getContext('webgl2');
+	if (!gl) return null;
+	const sh = (type: number, src: string) => {
+		const s = gl.createShader(type)!;
+		gl.shaderSource(s, src);
+		gl.compileShader(s);
+		if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+		return s;
+	};
+	const prog = gl.createProgram()!;
+	gl.attachShader(prog, sh(gl.VERTEX_SHADER, vert));
+	gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, frag));
+	gl.linkProgram(prog);
+	if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+	gl.useProgram(prog);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+	gl.enableVertexAttribArray(0);
+	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+	const locs = new Map<string, WebGLUniformLocation | null>();
+	const loc = (n: string) => (locs.has(n) ? locs.get(n)! : locs.set(n, gl.getUniformLocation(prog, n)).get(n)!);
+
+	let raf = 0;
+	const tick = (ms: number) => {
+		const dpr = Math.min(devicePixelRatio, 1.5); // ponytail: capped for laptops, tune per device later
+		const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+		if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+		gl.viewport(0, 0, w, h);
+		const t = ms / 1000;
+		const u: Uniforms = { u_res: [w, h], u_time: t, u_mix: 0, u_style2: 0, u_night: 0, u_lightCol: [1, 1, 1], ...frame(t) };
+		u.u_lead = (u.u_lead as number) * dpr;
+		for (const [k, v] of Object.entries(u)) {
+			const l = loc(k);
+			if (ints.has(k)) gl.uniform1i(l, v as number);
+			else if (typeof v === 'number') gl.uniform1f(l, v);
+			else if (v.length === 2) gl.uniform2fv(l, v);
+			else gl.uniform3fv(l, v);
+		}
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+		raf = requestAnimationFrame(tick);
+	};
+	raf = requestAnimationFrame(tick);
+	return () => cancelAnimationFrame(raf);
+}
