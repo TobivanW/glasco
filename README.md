@@ -1,56 +1,50 @@
-# sv
+# Tessa Stained Glass
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Website for Tessa, a solo stained-glass artist: part portfolio, part shop. Half the pieces show what she can make,
+half are for sale; every piece can lead to a commission.
 
-## Creating a project
+Live demo: https://tobivanw.github.io/glasco/
 
-If you're seeing this, you've probably already done this step. Congrats!
+## What's on it
 
-```sh
-# create a new project
-npx sv create my-app
-```
+- **Home (`/`)**: a hand-drawn stained-glass window (WebGL shader) fills the screen and zooms as you scroll, then the
+  grid of pieces slides in over it. Click a piece for its story, price or "one like it" request. Pieces link
+  directly with `/#slug`.
+- **About (`/about`)**: Tessa's story, chapter by chapter.
+- **Contact**: one form everywhere (hero, menu, above the grid, about page, piece overlay) for questions,
+  reservations and commission ideas, with inspiration links and photos.
+- **Day / night**: follows the browser, with an Auto/Day/Night override in the menu. At night the window is lit by
+  candlelight.
+- **`/lab`**: playground for designing the glass look (styles, palettes, light).
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-pnpm dlx sv@1.9.0 create --template minimal --types ts --add tailwindcss="plugins:none" enhanced-img devtools="plugins:rolldown,vite,vitest" drizzle="database:postgresql+postgresql:neon" ai-tools="ide:claude-code+delivery:plugin+optInSkills:none" experimental="features:async,remoteFunctions" @svforge/email @shadcn-svelte/sv --install pnpm ./
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
+## Develop
 
 ```sh
-npx sv add
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm check      # types + Svelte checks
 ```
 
-For example, to add Tailwind CSS:
+Pieces live in `src/lib/data/pieces.json` (`price` = for sale, `sold: true` = sold, no price = portfolio).
+Photos go in `static/placeholder/` as WebP. Contact details and the form service are in `src/lib/site.ts`.
+
+## Contact form
+
+Static site, so no server of our own (yet). The form posts to [Forminit](https://forminit.com) (free plan:
+25 MB per message, 100 MB storage). Photos are shrunk to WebP in the browser first. Clear `forminitFormId` in
+`src/lib/site.ts` and the form falls back to opening a pre-filled email. Later it moves to our own backend, which can
+accept the same field names.
+
+In Forminit's settings the form must be **Public** with `localhost` and `tobivanw.github.io` under Authorized
+Domains (otherwise submissions land in Spam).
+
+## Deploy
+
+Pushing to `main` builds and publishes to GitHub Pages (`.github/workflows/pages.yml`; repo Settings → Pages →
+Source: GitHub Actions). Local check of the Pages build:
 
 ```sh
-npx sv add tailwindcss
+GITHUB_PAGES=true BASE_PATH=/glasco pnpm build
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Stack: SvelteKit, Svelte 5, Tailwind v4, shadcn-svelte, pnpm.
