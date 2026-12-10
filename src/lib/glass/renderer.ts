@@ -67,11 +67,14 @@ export function runGlass(canvas: HTMLCanvasElement, frame: (t: number) => Unifor
 	const locs = new Map<string, WebGLUniformLocation | null>();
 	const loc = (n: string) => (locs.has(n) ? locs.get(n)! : locs.set(n, gl.getUniformLocation(prog, n)).get(n)!);
 
+	// Touch screens (phones, tablets) render at 1x: ~2.25x fewer pixels than 1.5x and hard to tell apart on soft glass;
+	// their GPUs are what makes the scroll zoom choppy.
+	const maxDpr = matchMedia('(pointer: coarse)').matches ? 1 : 1.5;
 	let raf = 0;
 	let last = ''; // the uniforms of the frame on screen: redraw only when something changed (scroll, mouse, theme, size)
 	const tick = (ms: number) => {
 		raf = requestAnimationFrame(tick);
-		const dpr = Math.min(devicePixelRatio, 1.5); // ponytail: capped for laptops, tune per device later
+		const dpr = Math.min(devicePixelRatio, maxDpr);
 		const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
 		if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
 		gl.viewport(0, 0, w, h);

@@ -71,6 +71,7 @@
 <dialog
 	bind:this={menu}
 	closedby="any"
+	onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()} // closedby fallback for Safari: tap outside closes
 	class="overlay m-0 h-dvh max-h-none w-screen max-w-none bg-[#121211]/92 font-['Host_Grotesk_Variable',sans-serif] text-[#f3efe7] backdrop-blur-sm backdrop:bg-transparent"
 >
 	<button

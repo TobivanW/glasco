@@ -18,6 +18,7 @@
 <dialog
 	bind:this={dialog}
 	closedby="any"
+	onclick={(e) => e.target === e.currentTarget && e.currentTarget.close()} // closedby fallback for Safari: tap outside closes
 	onclose={() => (contact.open = false)}
 	class="overlay plaster m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto font-['Host_Grotesk_Variable',sans-serif] text-foreground backdrop:bg-[#121211]/70 backdrop:backdrop-blur-sm md:m-auto md:h-fit md:max-h-[88vh] md:w-[600px] md:shadow-2xl"
 >

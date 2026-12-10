@@ -174,8 +174,9 @@ const rise = (u: number, m: number) =>
 		<!-- pinned for one screen: the arch opens up until you're inside the glass while the grid rises into it -->
 		<section class="relative h-[200lvh]">
 			<div class="sticky top-0 h-lvh overflow-hidden">
+				<!-- own layer (will-change): the textured plaster is painted once, a scroll step only redraws the cut-out -->
 				<div
-					class="absolute inset-0 plaster"
+					class="absolute inset-0 plaster will-change-transform"
 					style:clip-path={arch.clip}
 				></div>
 				<!-- lead frame, with a soft inner shadow so the window sits in the wall -->
