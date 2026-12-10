@@ -19,7 +19,8 @@
 	let { keys, container, extra = {} }: { keys: GlassKey[]; container?: HTMLElement; extra?: Uniforms } = $props();
 
 	let progress = 0;
-	let mouse = [0, 0];
+	let mouse: number[] | null = null; // only set by a real mouse, so touch keeps the scripted light
+	let lit: number[] | null = null; // the light, eased toward the mouse
 
 	const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 	const mixArr = (a: number[], b: number[], t: number) => a.map((v, i) => mix(v, b[i], t));
@@ -57,15 +58,21 @@
 		});
 		progress = Math.min(pos / Math.max(secs.length - 1, 1), 1);
 	}
-	const onpointermove = (e: PointerEvent) =>
-		(mouse = [(e.clientX - innerWidth / 2) / innerHeight, (innerHeight / 2 - e.clientY) / innerHeight]);
+	const onpointermove = (e: PointerEvent) => {
+		if (e.pointerType === 'mouse')
+			mouse = [(e.clientX - innerWidth / 2) / innerHeight, (innerHeight / 2 - e.clientY) / innerHeight];
+	};
 
 	let canvas: HTMLCanvasElement;
 	onMount(() => {
 		const stop = runGlass(canvas, () => {
 			const s = sample(progress);
-			// the cursor nudges the light a little
-			s.u_light = [(s.u_light[0] * innerWidth) / innerHeight / 2 + mouse[0] * 0.15, s.u_light[1] + mouse[1] * 0.15];
+			s.u_light = [(s.u_light[0] * innerWidth) / innerHeight / 2, s.u_light[1]];
+			// with a mouse the light follows the cursor (same units: offset from centre / screen height)
+			if (mouse) {
+				lit = (lit ?? s.u_light).map((v, i) => v + (mouse![i] - v) * 0.12);
+				s.u_light = lit;
+			}
 			return {
 				...s, u_seed: 7, u_streak: 0.5, u_rough: 0.5, u_drift: 0,
 				u_leadCol: [0.13, 0.12, 0.11], u_clearCol: [0.9, 0.93, 0.92], ...extra
