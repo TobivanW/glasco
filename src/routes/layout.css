@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Stained-glass palette, sampled from the work itself.
+ * Raw colours live in @theme below (bg-glass-cobalt, text-lead, …);
+ * the shadcn semantic tokens here map onto them.
+ */
+:root {
+	--background: oklch(0.975 0.008 75); /* plaster wall */
+	--foreground: oklch(0.22 0.01 50); /* lead */
+	--card: oklch(0.99 0.005 75);
+	--card-foreground: oklch(0.22 0.01 50);
+	--popover: oklch(0.99 0.005 75);
+	--popover-foreground: oklch(0.22 0.01 50);
+	--primary: oklch(0.5 0.2 262); /* cobalt */
+	--primary-foreground: oklch(0.985 0.006 75);
+	--secondary: oklch(0.9 0.04 10); /* blush */
+	--secondary-foreground: oklch(0.22 0.01 50);
+	--muted: oklch(0.94 0.01 70);
+	--muted-foreground: oklch(0.5 0.02 50);
+	--accent: oklch(0.95 0.035 82); /* pale amber */
+	--accent-foreground: oklch(0.22 0.01 50);
+	--destructive: oklch(0.58 0.22 27); /* signal red */
+	--border: oklch(0.88 0.012 60);
+	--input: oklch(0.88 0.012 60);
+	--ring: oklch(0.5 0.2 262);
+	--came: oklch(0.22 0.01 50); /* lead line colour, see .came */
+	--chart-1: oklch(0.5 0.2 262);
+	--chart-2: oklch(0.8 0.14 80);
+	--chart-3: oklch(0.62 0.11 185);
+	--chart-4: oklch(0.58 0.22 27);
+	--chart-5: oklch(0.58 0.16 145);
+	--radius: 0.875rem;
+	--sidebar: oklch(0.955 0.01 70);
+	--sidebar-foreground: oklch(0.22 0.01 50);
+	--sidebar-primary: oklch(0.5 0.2 262);
+	--sidebar-primary-foreground: oklch(0.985 0.006 75);
+	--sidebar-accent: oklch(0.95 0.035 82);
+	--sidebar-accent-foreground: oklch(0.22 0.01 50);
+	--sidebar-border: oklch(0.88 0.012 60);
+	--sidebar-ring: oklch(0.5 0.2 262);
+}
+
+/* "Night window": lead background, glass colours glow. */
+.dark {
+	--background: oklch(0.18 0.01 50);
+	--foreground: oklch(0.97 0.008 75);
+	--card: oklch(0.23 0.012 50);
+	--card-foreground: oklch(0.97 0.008 75);
+	--popover: oklch(0.23 0.012 50);
+	--popover-foreground: oklch(0.97 0.008 75);
+	--primary: oklch(0.64 0.18 262);
+	--primary-foreground: oklch(0.15 0.01 50);
+	--secondary: oklch(0.32 0.04 10);
+	--secondary-foreground: oklch(0.92 0.035 10);
+	--muted: oklch(0.27 0.012 50);
+	--muted-foreground: oklch(0.72 0.015 60);
+	--accent: oklch(0.3 0.035 82);
+	--accent-foreground: oklch(0.97 0.008 75);
+	--destructive: oklch(0.68 0.2 27);
+	--border: oklch(1 0 0 / 12%);
+	--input: oklch(1 0 0 / 16%);
+	--ring: oklch(0.64 0.18 262);
+	--came: oklch(0.72 0.01 60); /* silver solder reads better on dark */
+	--chart-1: oklch(0.64 0.18 262);
+	--chart-2: oklch(0.84 0.14 80);
+	--chart-3: oklch(0.72 0.11 185);
+	--chart-4: oklch(0.68 0.2 27);
+	--chart-5: oklch(0.7 0.16 145);
+	--sidebar: oklch(0.21 0.011 50);
+	--sidebar-foreground: oklch(0.97 0.008 75);
+	--sidebar-primary: oklch(0.64 0.18 262);
+	--sidebar-primary-foreground: oklch(0.15 0.01 50);
+	--sidebar-accent: oklch(0.3 0.035 82);
+	--sidebar-accent-foreground: oklch(0.97 0.008 75);
+	--sidebar-border: oklch(1 0 0 / 12%);
+	--sidebar-ring: oklch(0.64 0.18 262);
+}
+
+@theme {
+	--color-lead: oklch(0.22 0.01 50);
+	--color-solder: oklch(0.72 0.01 60);
+	--color-glass-cobalt: oklch(0.5 0.2 262);
+	--color-glass-periwinkle: oklch(0.62 0.14 275);
+	--color-glass-teal: oklch(0.62 0.11 185);
+	--color-glass-emerald: oklch(0.58 0.16 145);
+	--color-glass-amber: oklch(0.8 0.14 80);
+	--color-glass-red: oklch(0.58 0.22 27);
+	--color-glass-blush: oklch(0.88 0.045 10);
+	--color-glass-opal: oklch(0.93 0.03 200);
+	--color-glass-clear: oklch(0.97 0.005 90);
+}
+
+@theme inline {
+	--font-sans: 'Inter Variable', sans-serif;
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-came: var(--came);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+	}
+	html {
+		@apply font-sans;
+	}
+}
+
+/* Lead line: the dark came between glass pieces. Width via --came-width. */
+@utility came {
+	border: var(--came-width, 3px) solid var(--came);
+}
+
+/* Translucent tinted glass with a light sheen: glass-cobalt, glass-amber, … */
+@utility glass-* {
+	--glass: --value(--color-glass-*);
+	background:
+		linear-gradient(135deg, oklch(1 0 0 / 0.3), transparent 35%, oklch(1 0 0 / 0.12) 65%, transparent),
+		color-mix(in oklch, var(--glass) 82%, transparent);
+}

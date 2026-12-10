@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "template": "base",
+  "modules": [
+    "email"
+  ],
+  "ui": {
+    "preferred": "skeleton",
+    "libraries": []
+  },
+  "capabilities": [
+    "email (Resend)"
+  ],
+  "patterns": {
+    "email (Resend)": "src/lib/server/email.ts"
+  },
+  "moduleCapabilities": {
+    "email": {
+      "provides": [],
+      "requires": []
+    }
+  },
+  "generatedBy": "svforge",
+  "moduleProfiles": {
+    "email": {
+      "supported": [
+        "long-lived-node",
+        "serverless",
+        "edge",
+        "separate-worker"
+      ],
+      "unsupported": [],
+      "note": "Trigger delivery from the web request or a worker."
+    }
+  }
+}
