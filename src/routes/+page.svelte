@@ -43,6 +43,12 @@
 
 	// Scroll timing knobs:
 	const ARCH_DONE = 0.45; // share of the first screen of scrolling it takes the arch to fill the screen
+	// Glass piece size in the hero window: higher = smaller pieces, more of the pattern visible (zoomed out).
+	const GLASS_DESKTOP = 1.7;
+	const GLASS_PHONE = 2.3;
+	// How much smaller the pieces get while the window opens (0.8 = 80% more pieces by the time it fills the screen).
+	const GLASS_ZOOM_DESKTOP = 0.3;
+	const GLASS_ZOOM_PHONE = 0.5;
 	const GRID_KICK = 2; // how fast the grid enters right after the window is gone (1 = steady, higher = snappier)
 	const GRID_DELAY = 0; // extra t after the window covers the screen before the grid starts (negative = before)
 	const GRID_ZOOM_FROM = 0.92; // grid size when it starts rising
@@ -116,7 +122,7 @@
 		u_streak: p.streak,
 		u_rough: p.rough,
 		u_leadCol: p.solder ? [0.62, 0.61, 0.6] : [0.13, 0.12, 0.11],
-		u_scale: p.scale * (md.current ? 1 : 1.8) * (1 + 0.8 * Math.min(t / tCover, 1)) // stops once the window frame has left the screen
+		u_scale: p.scale * (md.current ? GLASS_DESKTOP : GLASS_PHONE) * (1 + (md.current ? GLASS_ZOOM_DESKTOP : GLASS_ZOOM_PHONE) * Math.min(t / tCover, 1)) // stops once the window frame has left the screen
 	});
 
 	// Rise curve: 0 -> 1 over u (Hermite). Starts fast (GRID_KICK x the average speed) so the photos come in as soon as
