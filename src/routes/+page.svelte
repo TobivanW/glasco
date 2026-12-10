@@ -45,7 +45,11 @@
 	const ARCH_DONE = 0.45; // share of the first screen of scrolling it takes the arch to fill the screen
 	// Glass piece size in the hero window: higher = smaller pieces, more of the pattern visible (zoomed out).
 	const GLASS_DESKTOP = 1.7;
-	const GLASS_PHONE = 2.3;
+	const GLASS_PHONE = 1.7;
+	// Phones: pieces keep the same size in px as on a PHONE_REF-tall screen, so small phones show fewer pieces
+	// instead of smaller ones (the lead lines are fixed px and would crowd them).
+	const PHONE_REF = 844;
+	const LEAD_PHONE = 5; // lead line width on phones in px (desktop uses the preset's, 7)
 	// How much smaller the pieces get while the window opens (0.8 = 80% more pieces by the time it fills the screen).
 	const GLASS_ZOOM_DESKTOP = 0.3;
 	const GLASS_ZOOM_PHONE = 0.5;
@@ -125,7 +129,8 @@
 		u_streak: p.streak,
 		u_rough: p.rough,
 		u_leadCol: p.solder ? [0.62, 0.61, 0.6] : [0.13, 0.12, 0.11],
-		u_scale: p.scale * (md.current ? GLASS_DESKTOP : GLASS_PHONE) * (1 + (md.current ? GLASS_ZOOM_DESKTOP : GLASS_ZOOM_PHONE) * Math.min(t / tCover, 1)) // stops once the window frame has left the screen
+		...(md.current ? {} : { u_lead: LEAD_PHONE }),
+		u_scale: p.scale * (md.current ? GLASS_DESKTOP : (GLASS_PHONE * innerHeight) / PHONE_REF) * (1 + (md.current ? GLASS_ZOOM_DESKTOP : GLASS_ZOOM_PHONE) * Math.min(t / tCover, 1)) // stops once the window frame has left the screen
 	});
 
 	// Rise curve: 0 -> 1 over u (Hermite). Starts fast (GRID_KICK x the average speed) so the photos come in as soon as
@@ -195,10 +200,11 @@ const rise = (u: number, m: number) =>
 					<button onclick={openContact} class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]">Let's connect</button>
 				</div>
 
-				<!-- the grid's top meets the top of the screen after one screen of scrolling -->
+				<!-- the grid's top meets the top of the screen after one screen of scrolling; hidden on short phones,
+				     where it would sit on the Let's connect button -->
 				<button
 					onclick={() => scrollTo({ top: innerHeight, behavior: 'smooth' })}
-					class={['absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500 hover:opacity-60', scrollY > 20 && 'pointer-events-none opacity-0']}
+					class={['absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500 hover:opacity-60 max-md:[@media(max-height:700px)]:hidden', scrollY > 20 && 'pointer-events-none opacity-0']}
 				>
 					<span class="hidden h-[26px] w-px bg-current md:block"></span>
 					<span class="text-[13px] leading-[120%] font-medium uppercase md:mt-3">Scroll</span>
