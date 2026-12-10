@@ -54,7 +54,7 @@
 	const LEAD_PHONE = 5; // lead line width on phones in px (desktop uses the preset's, 7)
 	// How much smaller the pieces get while the window opens (0.8 = 80% more pieces by the time it fills the screen).
 	const GLASS_ZOOM_DESKTOP = 0.3;
-	const GLASS_ZOOM_PHONE = 0.5;
+	const GLASS_ZOOM_PHONE = 0.3;
 	const GRID_KICK = 2; // how fast the grid enters right after the window is gone (1 = steady, higher = snappier)
 	const GRID_DELAY = 0; // extra t after the window covers the screen before the grid starts (negative = before)
 	const GRID_ZOOM_FROM = 0.92; // grid size when it starts rising
@@ -216,7 +216,8 @@ const rise = (u: number, m: number) =>
 			</div>
 		</section>
 
-		<!-- pulled up a full screen; the transform from `grid` places it during the pin -->
+		<!-- pulled up a full screen; the transform from `grid` places it during the pin. Its own layer (will-change)
+		     while it rises, so photos, plaster and shadows are painted once and only moved, not repainted per frame -->
 		<section
 			id="work"
 			class="relative z-10 mx-auto w-full max-w-[1365px]"
@@ -224,6 +225,7 @@ const rise = (u: number, m: number) =>
 			style:margin-bottom="max(20px, 4vw)"
 			style:transform={grid.transform}
 			style:transform-origin={grid.origin}
+			style:will-change={t < 1 ? 'transform, opacity' : null}
 			style:opacity={grid.opacity}
 		>
 			<!-- ponytail: placeholder copy -->
@@ -269,7 +271,7 @@ const rise = (u: number, m: number) =>
 								class="group block w-full cursor-pointer plaster text-left shadow-2xl"
 							>
 								<!-- ponytail: max-h crops very tall pieces (garden door); drop it once real photos are in -->
-								<img src={asset(pc.src)} alt={pc.name} class="max-h-[80vh] w-full object-cover transition-opacity duration-300 group-hover:opacity-90" />
+								<img src={asset(pc.src)} alt={pc.name} decoding="async" class="max-h-[80vh] w-full object-cover transition-opacity duration-300 group-hover:opacity-90" />
 								<span class="flex items-baseline justify-between gap-4 px-5 py-4 text-[15px]">
 									<span class="font-medium">{pc.name}</span>
 									{#if pc.sold}
