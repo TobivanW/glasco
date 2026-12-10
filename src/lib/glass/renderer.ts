@@ -11,6 +11,24 @@ export const palettes: Record<string, string[]> = {
 	Brand: ['#2a4fd1', '#6f78d6', '#2aa29a', '#3f9a4f', '#e8b44a', '#d23b30']
 };
 
+export type Params = {
+	style: number; palette: string; seed: number; scale: number; lead: number; clear: number;
+	streak: number; rough: number; warp: number; glow: number; drift: number; solder: boolean;
+};
+const base = { seed: 7, streak: 0.6, rough: 0.5, glow: 1, drift: 0, solder: false };
+// Presets lifted from Tessa's actual pieces
+export const presets: Record<string, Params> = {
+	'Teal round mirror': { ...base, style: 0, palette: 'Teal', scale: 5, lead: 7, clear: 0.7, warp: 0.5 },
+	'Sunset window': { ...base, style: 1, palette: 'Sunset window', scale: 2.2, lead: 8, clear: 0.35, warp: 0.05, streak: 0.3 },
+	'Blue river': { ...base, style: 2, palette: 'Cobalt', scale: 3.5, lead: 7, clear: 0.5, warp: 0.3 },
+	'Garden door': { ...base, style: 1, palette: 'Garden', scale: 1.6, lead: 6, clear: 0.45, warp: 0.02, rough: 1.2 },
+	'Iridescent cells': { ...base, style: 0, palette: 'Iridescent', scale: 4, lead: 8, clear: 0.2, warp: 0.4, solder: true },
+	'Ember arcs': { ...base, style: 1, palette: 'Ember', scale: 3, lead: 7, clear: 0.4, warp: 0.08 },
+	'Blush ribbons': { ...base, style: 2, palette: 'Blush', scale: 2.5, lead: 8, clear: 0.15, warp: 0.5 },
+	'Brand mosaic': { ...base, style: 0, palette: 'Brand', scale: 7, lead: 6, clear: 0.3, warp: 0.4 }
+};
+
+
 export const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 const ints = new Set(['u_style', 'u_style2']);

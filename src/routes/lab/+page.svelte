@@ -1,26 +1,9 @@
 <script lang="ts">
 	// ponytail: design playground for picking the glass look; the shader is the reusable part
 	import { onMount } from 'svelte';
-	import { runGlass, palettes, hex } from '#lib/glass/renderer.js';
+	import { runGlass, palettes, presets, hex, type Params } from '#lib/glass/renderer.js';
 
 	const styles = ['Organic cells', 'Geometric arcs', 'Ribbons'];
-
-	type Params = {
-		style: number; palette: string; seed: number; scale: number; lead: number; clear: number;
-		streak: number; rough: number; warp: number; glow: number; drift: number; solder: boolean;
-	};
-	const base = { seed: 7, streak: 0.6, rough: 0.5, glow: 1, drift: 0, solder: false };
-	// Presets lifted from Tessa's actual pieces
-	const presets: Record<string, Params> = {
-		'Teal round mirror': { ...base, style: 0, palette: 'Teal', scale: 5, lead: 7, clear: 0.7, warp: 0.5 },
-		'Sunset window': { ...base, style: 1, palette: 'Sunset window', scale: 2.2, lead: 8, clear: 0.35, warp: 0.05, streak: 0.3 },
-		'Blue river': { ...base, style: 2, palette: 'Cobalt', scale: 3.5, lead: 7, clear: 0.5, warp: 0.3 },
-		'Garden door': { ...base, style: 1, palette: 'Garden', scale: 1.6, lead: 6, clear: 0.45, warp: 0.02, rough: 1.2 },
-		'Iridescent cells': { ...base, style: 0, palette: 'Iridescent', scale: 4, lead: 8, clear: 0.2, warp: 0.4, solder: true },
-		'Ember arcs': { ...base, style: 1, palette: 'Ember', scale: 3, lead: 7, clear: 0.4, warp: 0.08 },
-		'Blush ribbons': { ...base, style: 2, palette: 'Blush', scale: 2.5, lead: 8, clear: 0.15, warp: 0.5 },
-		'Brand mosaic': { ...base, style: 0, palette: 'Brand', scale: 7, lead: 6, clear: 0.3, warp: 0.4 }
-	};
 
 	let p = $state<Params>({ ...presets['Teal round mirror'] });
 	let followMouse = $state(true);
@@ -70,7 +53,7 @@
 	<p class="fixed inset-0 grid place-items-center">WebGL2 isn't available in this browser.</p>
 {/if}
 
-<a href="/lab/scroll" class="came fixed bottom-4 right-4 rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">Scroll story →</a>
+<span class="fixed right-4 bottom-4 flex gap-2"><a href="/lab/landing" class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">Landing →</a><a href="/lab/about" class="came rounded-xl bg-card/90 px-3 py-2 text-sm font-medium">About →</a></span>
 
 <aside class="came fixed top-4 right-4 w-72 rounded-xl bg-card/90 text-sm shadow-xl backdrop-blur">
 	<button class="flex w-full items-center justify-between p-3 font-semibold" onclick={() => (panelOpen = !panelOpen)}>
