@@ -14,6 +14,7 @@
 	// `container` picks a point between keys; everything blends, style changes swap piece by piece.
 	import { onMount } from 'svelte';
 	import { runGlass, palettes, hex, type Uniforms } from './renderer.js';
+	import { theme } from '#lib/theme.svelte.js';
 
 	// `extra`: uniforms that override the defaults below (seed, streak, roughness, lead colour).
 	let { keys, container, extra = {} }: { keys: GlassKey[]; container?: HTMLElement; extra?: Uniforms } = $props();
@@ -67,6 +68,13 @@
 	onMount(() => {
 		const stop = runGlass(canvas, () => {
 			const s = sample(progress);
+			// dark mode: a window at night, lit from inside by a warm lamp
+			if (theme.dark) {
+				s.u_night = Math.max(s.u_night as number, 0.5); // even warm room light across all the glass, plus the candle spot
+				s.u_light = [0.35, 0.1]; // candle right of centre, near the hero window (the mouse moves it on desktop)
+				s.u_lightCol = [1, 0.6, 0.25]; // warm candle yellow
+				s.u_glow = 0.6;
+			}
 			s.u_light = [(s.u_light[0] * innerWidth) / innerHeight / 2, s.u_light[1]];
 			// with a mouse the light follows the cursor (same units: offset from centre / screen height)
 			if (mouse) {

@@ -3,7 +3,7 @@
 	// ponytail: about page with lorem ipsum placeholder copy; the glass keys below drive the scroll story
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
-	import { email, limewash } from '#lib/site.js';
+	import { email } from '#lib/site.js';
 
 	const day = [1, 0.97, 0.9], golden = [1, 0.78, 0.55], sunset = [1, 0.6, 0.42], lamp = [1, 0.82, 0.6];
 	const window_ = { style: 1, palette: 'Sunset window', scale: 2.2, warp: 0.05, night: 0, glow: 1 };
@@ -28,10 +28,10 @@
 	let main = $state<HTMLElement>();
 
 	// Same plaster panels, labels and pills as the landing page.
-	const panel = 'max-w-[560px] bg-background bg-blend-multiply px-8 py-12 shadow-2xl md:px-14 md:py-16';
+	const panel = 'max-w-[560px] plaster px-8 py-12 shadow-2xl md:px-14 md:py-16';
 	const label = 'text-[13px] font-medium tracking-[1.85px] uppercase';
 	const pill =
-		'rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background';
+		'rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background';
 
 	// The story: each chapter sits over a stage of the glass changing behind it.
 	// ponytail: placeholder photos from static/placeholder; swap for studio and process shots.
@@ -48,9 +48,9 @@
 <GlassBackdrop {keys} container={main} />
 <SiteHeader />
 
-<main bind:this={main} class="font-['Host_Grotesk_Variable',sans-serif] text-[#121211]">
+<main bind:this={main} class="font-['Host_Grotesk_Variable',sans-serif] text-foreground">
 	<section class="flex min-h-screen items-center justify-center px-6 pt-24 pb-12">
-		<div class="flex max-w-[1000px] flex-col bg-background bg-blend-multiply shadow-2xl md:flex-row" style:background-image={limewash}>
+		<div class="flex max-w-[1000px] flex-col plaster shadow-2xl md:flex-row">
 			<img src={asset('placeholder/tessa.webp')} alt="Tessa with one of her mirrors" class="max-h-[70vh] w-full object-cover md:w-[45%]" />
 			<div class="flex flex-col justify-center px-8 py-12 md:px-14">
 				<p class={label}>About</p>
@@ -67,7 +67,7 @@
 
 	{#each chapters as ch (ch.title)}
 		<section class={['flex min-h-[150vh] items-center px-6 md:px-[8vw]', ch.side === 'right' && 'justify-end']}>
-			<div class="max-w-[560px] bg-background bg-blend-multiply shadow-2xl" style:background-image={limewash}>
+			<div class="max-w-[560px] plaster shadow-2xl">
 				{#if ch.img}
 					<img src={asset(ch.img)} alt="" class="max-h-[55vh] w-full object-cover" />
 				{/if}
@@ -82,7 +82,7 @@
 	{/each}
 
 	<section class="flex min-h-screen items-center justify-center px-6">
-		<div class="{panel} text-center" style:background-image={limewash}>
+		<div class="{panel} text-center">
 			<p class={label}>Work &amp; shop</p>
 			<div class="mx-auto mt-[18px] mb-[26px] h-px w-3 bg-current"></div>
 			<h2 class="text-[clamp(1.75rem,4vw,3rem)] leading-[1.05] font-medium tracking-[0.02em] text-balance uppercase">Bring some light home</h2>

@@ -153,6 +153,22 @@
 	}
 }
 
+/* Limewash plaster: soft clouds from SVG noise, rendered once as a tile over the plaster colour. Light mode
+   multiplies darker clouds onto cream; dark mode screens a barely-there lighter cloud onto charcoal. */
+:root {
+	--limewash: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%'%20height='100%'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.0025'%20numOctaves='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.42%200%200%200%200%200.36%200%200%200%200%200.3%200.7%200%200%200%20-0.35'/%3E%3C/filter%3E%3Crect%20width='100%'%20height='100%'%20filter='url(%23f)'/%3E%3C/svg%3E");
+	--limewash-blend: multiply;
+}
+.dark {
+	--limewash: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Cfilter%20id='f'%20x='0'%20y='0'%20width='100%'%20height='100%'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.0025'%20numOctaves='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200.62%200%200%200%200%200.56%200%200%200%200%200.5%200.05%200%200%200%20-0.025'/%3E%3C/filter%3E%3Crect%20width='100%'%20height='100%'%20filter='url(%23f)'/%3E%3C/svg%3E");
+	--limewash-blend: screen;
+}
+@utility plaster {
+	background-color: var(--background);
+	background-image: var(--limewash);
+	background-blend-mode: var(--limewash-blend);
+}
+
 /* Lead line: the dark came between glass pieces. Width via --came-width. */
 @utility came {
 	border: var(--came-width, 3px) solid var(--came);

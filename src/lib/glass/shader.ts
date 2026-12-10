@@ -161,7 +161,7 @@ void main() {
 	float sky = mix(0.95, 0.05, u_night) * (0.85 + 0.2 * exp(-d * 1.5));
 	float halo = exp(-d * d * mix(6.0, 4.5, u_night)) * mix(0.5, 1.1, u_night);
 	float core = exp(-d * d * 60.0);
-	vec3 skyCol = mix(vec3(1.0), u_lightCol, 0.5); // sunset tints the sky only half as much as the sun
+	vec3 skyCol = mix(vec3(1.0), u_lightCol, mix(0.5, 1.0, u_night)); // by day the sky takes half the light's tint; at night the room light tints it fully
 	col *= sky * skyCol + u_glow * (halo + 2.0 * core) * u_lightCol;
 	col += pow(max(dot(n, normalize(vec3(0.4, 0.6, 1.0))), 0.0), 40.0) * 0.12 * u_rough;
 	col = clamp(col, 0.0, 1.0);

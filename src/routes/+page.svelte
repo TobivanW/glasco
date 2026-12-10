@@ -7,7 +7,7 @@
 	import { asset } from '$app/paths';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import PieceDialog from '#lib/PieceDialog.svelte';
-	import { email, limewash } from '#lib/site.js';
+	import { email } from '#lib/site.js';
 	import { resolve } from '$app/paths';
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { presets } from '#lib/glass/renderer.js';
@@ -149,7 +149,7 @@ const rise = (u: number, m: number) =>
 
 <GlassBackdrop {keys} {extra} />
 
-<div class="font-['Host_Grotesk_Variable',sans-serif] text-[#121211]">
+<div class="font-['Host_Grotesk_Variable',sans-serif] text-foreground">
 	<!-- tiles come in once the growing window reaches the header; before that it sits on plain plaster -->
 	<SiteHeader tiles={archAt(t).y - archAt(t).h / 2 < (md.current ? 68 : 60)} />
 
@@ -158,8 +158,7 @@ const rise = (u: number, m: number) =>
 		<section class="relative h-[200vh]">
 			<div class="sticky top-0 h-screen overflow-hidden">
 				<div
-					class="absolute inset-0 bg-background bg-blend-multiply"
-					style:background-image={limewash}
+					class="absolute inset-0 plaster"
 					style:clip-path={arch.clip}
 				></div>
 				<!-- lead frame, with a soft inner shadow so the window sits in the wall -->
@@ -186,7 +185,7 @@ const rise = (u: number, m: number) =>
 					</h2>
 					<a
 						href="mailto:{email}"
-						class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]"
+						class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]"
 					>
 						Let's connect
 					</a>
@@ -214,7 +213,7 @@ const rise = (u: number, m: number) =>
 			style:opacity={grid.opacity}
 		>
 			<!-- ponytail: placeholder copy -->
-			<div class="mx-[20px] mb-[40px] bg-background bg-blend-multiply px-[7%] py-16 shadow-2xl md:py-24" style:background-image={limewash}>
+			<div class="mx-[20px] mb-[40px] plaster px-[7%] py-16 shadow-2xl md:py-24">
 				<p class="text-[13px] tracking-[1.85px] uppercase">Work &amp; shop</p>
 				<div class="mt-[18px] mb-[26px] h-px w-3 bg-current md:mb-[30px]"></div>
 				<div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-16">
@@ -232,7 +231,7 @@ const rise = (u: number, m: number) =>
 						</p>
 						<a
 							href={resolve('/about')}
-							class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background"
+							class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
 						>
 							About me
 						</a>
@@ -245,8 +244,7 @@ const rise = (u: number, m: number) =>
 						{#each col as pc (pc.slug)}
 							<button
 								onclick={() => (open = pieces.indexOf(pc))}
-								class="group block w-full cursor-pointer bg-background bg-blend-multiply text-left shadow-2xl"
-								style:background-image={limewash}
+								class="group block w-full cursor-pointer plaster text-left shadow-2xl"
 							>
 								<!-- ponytail: max-h crops very tall pieces (garden door); drop it once real photos are in -->
 								<img src={asset(pc.src)} alt={pc.name} class="max-h-[80vh] w-full object-cover transition-opacity duration-300 group-hover:opacity-90" />

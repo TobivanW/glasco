@@ -4,7 +4,7 @@
 	// The open piece is mirrored in the URL hash (#teal-round) so a piece can be linked to straight away.
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import { email, limewash, type Piece } from '#lib/site.js';
+	import { email, type Piece } from '#lib/site.js';
 
 	let { pieces, index = $bindable(), onlink }: { pieces: Piece[]; index: number | null; onlink?: () => void } = $props();
 
@@ -63,8 +63,7 @@
 	bind:this={dialog}
 	closedby="any"
 	onclose={() => (index = null)}
-	class="overlay m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-background bg-blend-multiply font-['Host_Grotesk_Variable',sans-serif] text-[#121211] backdrop:bg-[#121211]/70 backdrop:backdrop-blur-sm md:m-auto md:h-[min(88vh,860px)] md:w-fit md:max-w-[94vw] md:overflow-hidden md:shadow-2xl"
-	style:background-image={limewash}
+	class="overlay m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto plaster font-['Host_Grotesk_Variable',sans-serif] text-foreground backdrop:bg-[#121211]/70 backdrop:backdrop-blur-sm md:m-auto md:h-[min(88vh,860px)] md:w-fit md:max-w-[94vw] md:overflow-hidden md:shadow-2xl"
 >
 	{#if pc}
 		<!-- keyed so prev/next re-runs the entrance -->
@@ -127,7 +126,7 @@
 								></textarea>
 							</label>
 							<button
-								class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background"
+								class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
 							>
 								{status === 'sale' ? 'Reserve this piece' : "Let's talk"}
 							</button>

@@ -5,7 +5,14 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
-	import { email, instagram, limewash } from '#lib/site.js';
+	import { email, instagram } from '#lib/site.js';
+	import { theme, type Mode } from '#lib/theme.svelte.js';
+
+	const modes: { mode: Mode; label: string }[] = [
+		{ mode: 'auto', label: 'Auto' },
+		{ mode: 'light', label: 'Day' },
+		{ mode: 'dark', label: 'Night' }
+	];
 
 	// tiles: show the plaster tiles behind logo and menu. The home page turns them on once the window has filled the
 	// screen (before that the header sits on plain plaster and needs none); other pages have glass behind from the start.
@@ -30,7 +37,7 @@
 </script>
 
 <!-- logo and menu sit on small plaster tiles, so they read over any glass or photo; the tiles pop in and out -->
-<header class="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-4 font-['Host_Grotesk_Variable',sans-serif] text-[#121211] md:px-8 md:py-6">
+<header class="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-4 font-['Host_Grotesk_Variable',sans-serif] text-foreground md:px-8 md:py-6">
 	<a
 		href={home}
 		onclick={toTop}
@@ -52,10 +59,9 @@
 {#snippet tile()}
 	<span
 		class={[
-			'absolute inset-0 bg-background bg-blend-multiply shadow-lg transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1.3)] group-hover:scale-105',
+			'absolute inset-0 plaster shadow-lg transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1.3)] group-hover:scale-105',
 			!tiles && 'scale-50 opacity-0'
 		]}
-		style:background-image={limewash}
 	></span>
 {/snippet}
 
@@ -83,5 +89,22 @@
 				{l.label}
 			</a>
 		{/each}
+
+		<!-- theme override: Auto follows the browser -->
+		<div role="radiogroup" aria-label="Theme" class="rise mt-10 flex gap-1 rounded-full p-1 shadow-[inset_0_0_0_1px_rgb(243_239_231/0.3)]" style:--i={links.length}>
+			{#each modes as m (m.mode)}
+				<button
+					role="radio"
+					aria-checked={theme.mode === m.mode}
+					onclick={() => (theme.mode = m.mode)}
+					class={[
+						'rounded-full px-4 py-2 text-[12px] font-medium tracking-[1.85px] uppercase transition-colors duration-300',
+						theme.mode === m.mode ? 'bg-[#f3efe7] text-[#121211]' : 'opacity-60 hover:opacity-100'
+					]}
+				>
+					{m.label}
+				</button>
+			{/each}
+		</div>
 	</nav>
 </dialog>
