@@ -7,7 +7,7 @@
 	import { asset } from '$app/paths';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import PieceDialog from '#lib/PieceDialog.svelte';
-	import { email } from '#lib/site.js';
+	import { openContact } from '#lib/contact.svelte.js';
 	import { resolve } from '$app/paths';
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { presets } from '#lib/glass/renderer.js';
@@ -189,12 +189,7 @@ const rise = (u: number, m: number) =>
 					<h2 class="mb-[26px] max-w-[390px] text-[19px] leading-[132%] font-medium uppercase md:mb-[30px] md:max-w-[450px] md:text-[20px] lg:mb-[36px] lg:max-w-[490px] lg:text-[24px]">
 						Mirrors, windows &amp; commissions
 					</h2>
-					<a
-						href="mailto:{email}"
-						class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]"
-					>
-						Let's connect
-					</a>
+					<button onclick={openContact} class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]">Let's connect</button>
 				</div>
 
 				<!-- the grid's top meets the top of the screen after one screen of scrolling -->
@@ -235,12 +230,20 @@ const rise = (u: number, m: number) =>
 							Pieces with a price are finished and ready to take home. The rest show the shapes, colours and sizes I
 							can make. See something you like? Let's make one for your own wall or window.
 						</p>
+						<div class="flex flex-wrap gap-3">
+						<button
+							onclick={openContact}
+							class="rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
+						>
+							Contact
+						</button>
 						<a
 							href={resolve('/about')}
-							class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
+							class="rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
 						>
 							About me
 						</a>
+						</div>
 					</div>
 				</div>
 			</div>

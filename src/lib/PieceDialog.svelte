@@ -4,7 +4,8 @@
 	// The open piece is mirrored in the URL hash (#teal-round) so a piece can be linked to straight away.
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
-	import { email, type Piece } from '#lib/site.js';
+	import type { Piece } from '#lib/site.js';
+	import ContactForm from '#lib/ContactForm.svelte';
 
 	let { pieces, index = $bindable(), onlink }: { pieces: Piece[]; index: number | null; onlink?: () => void } = $props();
 
@@ -40,17 +41,8 @@
 
 	const step = (d: number) => index !== null && (index = (index + d + pieces.length) % pieces.length);
 
-	// ponytail: no backend yet, so the form opens a pre-filled email. Swap for a form action once it exists.
-	function send(e: SubmitEvent) {
-		e.preventDefault();
-		const f = new FormData(e.currentTarget as HTMLFormElement);
-		const subject = status === 'sale' ? `Reserve: ${pc!.name}` : `A piece like ${pc!.name}`;
-		const body = `${f.get('remarks') || ''}\n\n${f.get('name')}\n${f.get('email')}\n\n${location.href}`;
-		location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-	}
 
 	const label = 'text-[12px] font-medium tracking-[1.85px] uppercase';
-	const field = 'w-full border-b border-current/30 bg-transparent py-2 text-[16px] outline-none placeholder:opacity-40 focus:border-current';
 	const near = (d: number) => pieces[((index ?? pieces.indexOf(pc!)) + d + pieces.length) % pieces.length];
 </script>
 
@@ -77,7 +69,7 @@
 					class="rise max-h-[75vh] w-full object-cover [--from:-24px_0] md:h-full md:max-h-none md:w-auto md:max-w-[calc(94vw-440px)] md:shrink-0"
 				/>
 
-				<div class="flex flex-col px-8 py-10 md:w-[440px] md:shrink-0 md:overflow-y-auto md:px-12 md:py-14">
+				<div class="flex flex-col p-8 md:w-[440px] md:shrink-0 md:overflow-y-auto md:p-12">
 					<button onclick={() => (index = null)} class="{label} absolute top-6 right-6 z-10 text-white mix-blend-difference transition-opacity hover:opacity-60 md:top-5">
 						Close
 					</button>
@@ -107,30 +99,9 @@
 							</p>
 						{/if}
 
-						<form onsubmit={send} class="mt-8 flex flex-col gap-6">
-							<label class="flex flex-col gap-1">
-								<span class={label}>Name *</span>
-								<input name="name" required autocomplete="name" class={field} placeholder="Your name" />
-							</label>
-							<label class="flex flex-col gap-1">
-								<span class={label}>Email *</span>
-								<input name="email" type="email" required autocomplete="email" class={field} placeholder="you@example.com" />
-							</label>
-							<label class="flex flex-col gap-1">
-								<span class={label}>{status === 'sale' ? 'Remarks' : 'Your idea'}</span>
-								<textarea
-									name="remarks"
-									rows="3"
-									class="{field} resize-none"
-									placeholder={status === 'sale' ? 'Questions about the piece, pickup or delivery…' : 'Where would it go, rough size, colours you love…'}
-								></textarea>
-							</label>
-							<button
-								class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background"
-							>
-								{status === 'sale' ? 'Reserve this piece' : "Let's talk"}
-							</button>
-						</form>
+						<div class="mt-8">
+							<ContactForm piece={pc} intent={status === 'sale' ? 'reserve' : 'commission'} />
+						</div>
 					</div>
 
 					<nav class="rise mt-auto flex justify-between pt-16 {label}" style:--i={3}>

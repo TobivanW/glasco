@@ -5,7 +5,8 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import MenuIcon from '@lucide/svelte/icons/menu';
-	import { email, instagram } from '#lib/site.js';
+	import { instagram } from '#lib/site.js';
+	import { openContact } from '#lib/contact.svelte.js';
 	import { theme, type Mode } from '#lib/theme.svelte.js';
 
 	const modes: { mode: Mode; label: string }[] = [
@@ -21,10 +22,12 @@
 	let menu: HTMLDialogElement;
 
 	const home = resolve('/');
-	const links = [
+	const pillCls =
+		'rounded-full px-[36px] py-[16px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-colors duration-300 hover:bg-[#f3efe7] hover:text-[#121211]';
+	const links: { label: string; href?: string; action?: () => void; external?: boolean }[] = [
 		{ label: 'Home', href: home },
 		{ label: 'About', href: resolve('/about') },
-		{ label: 'Contact', href: `mailto:${email}` },
+		{ label: 'Contact', action: openContact },
 		{ label: 'Instagram', href: instagram, external: true }
 	];
 
@@ -78,16 +81,21 @@
 	</button>
 	<nav class="flex h-full flex-col items-center justify-center gap-6">
 		{#each links as l, i (l.label)}
-			<a
-				href={l.href}
-				target={l.external ? '_blank' : undefined}
-				rel={l.external ? 'noreferrer' : undefined}
-				onclick={() => menu.close()}
-				style:--i={i}
-				class="rise rounded-full px-[36px] py-[16px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-colors duration-300 hover:bg-[#f3efe7] hover:text-[#121211]"
-			>
-				{l.label}
-			</a>
+			<!-- Contact opens the contact modal; the rest are links -->
+			{#if l.action}
+				<button onclick={() => (menu.close(), l.action?.())} style:--i={i} class="rise {pillCls}">{l.label}</button>
+			{:else}
+				<a
+					href={l.href}
+					target={l.external ? '_blank' : undefined}
+					rel={l.external ? 'noreferrer' : undefined}
+					onclick={() => menu.close()}
+					style:--i={i}
+					class="rise {pillCls}"
+				>
+					{l.label}
+				</a>
+			{/if}
 		{/each}
 
 		<!-- theme override: Auto follows the browser -->

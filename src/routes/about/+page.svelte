@@ -3,7 +3,7 @@
 	// ponytail: about page with lorem ipsum placeholder copy; the glass keys below drive the scroll story
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
-	import { email } from '#lib/site.js';
+	import { openContact } from '#lib/contact.svelte.js';
 
 	const day = [1, 0.97, 0.9], golden = [1, 0.78, 0.55], sunset = [1, 0.6, 0.42], lamp = [1, 0.82, 0.6];
 	const window_ = { style: 1, palette: 'Sunset window', scale: 2.2, warp: 0.05, night: 0, glow: 1 };
@@ -90,7 +90,7 @@
 			<div class="mt-10 flex flex-wrap justify-center gap-4">
 				<!-- noscroll: the home page smooth-scrolls through the window to the grid itself -->
 				<a href="{resolve('/')}#work" data-sveltekit-noscroll class={pill}>See the work</a>
-				<a href="mailto:{email}" class={pill}>Start a commission</a>
+				<button onclick={openContact} class={pill}>Start a commission</button>
 			</div>
 		</div>
 	</section>
