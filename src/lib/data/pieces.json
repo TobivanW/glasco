@@ -1,0 +1,74 @@
+[
+	{
+		"slug": "teal-round",
+		"src": "placeholder/teal-round.webp",
+		"name": "Teal round mirror",
+		"kind": "Mirror, 2025",
+		"size": "Ø 60 cm",
+		"price": 240,
+		"sold": false,
+		"about": "Pebble-shaped pieces of mirror held in a ring of streaky teal glass, with silver solder seams running between them like cracks in dry earth."
+	},
+	{
+		"slug": "sunset-window",
+		"src": "placeholder/sunset-window.webp",
+		"name": "Sunset window panel",
+		"kind": "Window panel, 2024",
+		"size": "70 × 40 cm",
+		"about": "A geometric transom in cobalt, red, amber and teal, made to sit above a high-rise window and catch the evening sun over the city."
+	},
+	{
+		"slug": "cobalt-cloud",
+		"src": "placeholder/cobalt-cloud.webp",
+		"name": "Cobalt cloud mirror",
+		"kind": "Mirror, 2025",
+		"size": "80 × 55 cm",
+		"price": 320,
+		"sold": false,
+		"about": "Two soft cloud shapes outlined in deep cobalt glass, with a ribbon of blue dividing the mirror into two reflections."
+	},
+	{
+		"slug": "iridescent-mirror",
+		"src": "placeholder/iridescent-mirror.webp",
+		"name": "Iridescent wave mirror",
+		"kind": "Mirror, 2024",
+		"size": "65 × 40 cm",
+		"about": "An hourglass curve in iridescent glass that shifts from pink to green to blue as you walk past it."
+	},
+	{
+		"slug": "blush-mirror",
+		"src": "placeholder/blush-mirror.webp",
+		"name": "Blush puddle mirror",
+		"kind": "Mirror, 2025",
+		"size": "50 × 45 cm",
+		"price": 180,
+		"sold": false,
+		"about": "A puddle-shaped mirror with a wide border of milky blush glass and one clear textured piece that catches the light."
+	},
+	{
+		"slug": "ember-arch",
+		"src": "placeholder/ember-arch.webp",
+		"name": "Ember arch mirror",
+		"kind": "Mirror, 2024",
+		"size": "75 × 60 cm",
+		"about": "An arched mirror crossed by diamond leading, with flame-red glass at the sides and hand-bent wire scrolls along the base."
+	},
+	{
+		"slug": "blue-river",
+		"src": "placeholder/blue-river.webp",
+		"name": "Blue river mirror",
+		"kind": "Mirror, 2025",
+		"size": "Ø 55 cm",
+		"price": 290,
+		"sold": false,
+		"about": "A round mirror with a winding river of periwinkle glass flowing through it, framed in the same blue."
+	},
+	{
+		"slug": "garden-door",
+		"src": "placeholder/garden-door.webp",
+		"name": "Garden door panel",
+		"kind": "Door panel, 2023",
+		"size": "160 × 25 cm",
+		"about": "A tall panel of greens and clear textured glass in a zigzag, fitted into a garden door so the light falls through in shards."
+	}
+]

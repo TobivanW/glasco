@@ -2,9 +2,13 @@
 	// ponytail: landing prototype with placeholder copy. Type sizes, breakpoints and grid copied from the
 	// parallax-artist-portfolio demo; the hero is ours: plaster with an arched window that opens into the glass.
 	import '@fontsource-variable/host-grotesk';
+	import { afterNavigate } from '$app/navigation';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { asset, resolve } from '$app/paths';
-	import MenuIcon from '@lucide/svelte/icons/menu';
+	import { asset } from '$app/paths';
+	import SiteHeader from '#lib/SiteHeader.svelte';
+	import PieceDialog from '#lib/PieceDialog.svelte';
+	import { email, limewash } from '#lib/site.js';
+	import { resolve } from '$app/paths';
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { presets } from '#lib/glass/renderer.js';
 
@@ -14,18 +18,16 @@
 	const keys: GlassKey[] = [{ ...p, at: 0, night: 0, lightCol: [1, 0.97, 0.9], light: [-0.8, 0.45] }];
 	const seed = Math.floor(Math.random() * 100);
 
-	// Placeholder photos in static/placeholder: cropped from tmp/ and exported as WebP.
-	// ponytail: placeholder sale status and prices; `price` set = for sale, otherwise a portfolio piece (shows what's possible).
-	const pieces: { src: Parameters<typeof asset>[0]; name: string; price?: number }[] = [
-		{ src: 'placeholder/teal-round.webp', name: 'Teal round mirror', price: 240 },
-		{ src: 'placeholder/sunset-window.webp', name: 'Sunset window panel' },
-		{ src: 'placeholder/cobalt-cloud.webp', name: 'Cobalt cloud mirror', price: 320 },
-		{ src: 'placeholder/iridescent-mirror.webp', name: 'Iridescent wave mirror' },
-		{ src: 'placeholder/blush-mirror.webp', name: 'Blush puddle mirror', price: 180 },
-		{ src: 'placeholder/ember-arch.webp', name: 'Ember arch mirror' },
-		{ src: 'placeholder/blue-river.webp', name: 'Blue river mirror', price: 290 },
-		{ src: 'placeholder/garden-door.webp', name: 'Garden door panel' }
-	];
+	let { data } = $props();
+	const pieces = $derived(data.pieces);
+	let open = $state<number | null>(null); // index of the piece shown in the detail overlay
+
+	// #work (e.g. "See the work" on the about page): glide through the opening window down to the grid.
+	afterNavigate(({ to }) => {
+		if (to?.url.hash !== '#work') return;
+		scrollTo(0, 0);
+		setTimeout(() => scrollTo({ top: window.innerHeight, behavior: 'smooth' }), 300);
+	});
 
 	// 1 column on phones, 2 from md, 3 from lg; pieces dealt round-robin so reading order stays left to right.
 	const md = new MediaQuery('min-width: 768px', true);
@@ -55,8 +57,8 @@
 	// Real width/height (not a transform) keeps the lead 6px.
 	function archAt(t: number) {
 		const W = innerWidth, H = innerHeight;
-		const h0 = md.current ? Math.min(0.78 * H, (0.42 * W) / 0.75) : Math.min(0.42 * H, (0.8 * W) / 0.75);
-		const c0 = md.current ? [0.75 * W, 0.5 * H] : [0.5 * W, 80 + h0 / 2];
+		const h0 = md.current ? Math.min(0.78 * H, (0.42 * W) / 0.75) : Math.min(0.4 * H, (0.8 * W) / 0.75);
+		const c0 = md.current ? [0.75 * W, 0.5 * H] : [0.5 * W, 72 + h0 / 2];
 		const h1 = Math.max(2.6 * H, (1.5 * W) / 0.75); // big enough that even the dome clears the corners
 		const a = Math.min(t / ARCH_DONE, 1);
 		const e = a * a; // starts slow, then opens up
@@ -69,6 +71,30 @@
 		const l = x - w / 2, r = x + w / 2, top = y - h / 2, b = y + h / 2, rad = w / 2;
 		const clip = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z M${l} ${b}V${top + rad}A${rad} ${rad} 0 0 1 ${r} ${top + rad}V${b}Z")`;
 		return { h, w, x, y, clip };
+	});
+
+	// The growing window pushes the hero text out of its way once its edge reaches it, keeping a small gap:
+	// left on desktop (the arch sits to the right), down on phones (the arch sits above). It fades as it goes.
+	let heroText = $state<HTMLElement>();
+	let textBox = $state({ right: 0, top: 0 }); // where the text sits when not pushed
+	$effect(() => {
+		const el = heroText;
+		if (!el) return;
+		// measured after layout settles (padding/size changes on resize or the phone/desktop switch), minus the push
+		const measure = () => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			const r = range.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform);
+			textBox = { right: r.right - m.m41, top: r.top - m.m42 };
+		};
+		const ro = new ResizeObserver(measure);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
+	const heroPush = $derived.by(() => {
+		const a = archAt(t), gap = 32;
+		if (md.current) return `translateX(${Math.min(0, a.x - a.w / 2 - gap - textBox.right)}px)`;
+		return `translateY(${Math.max(0, a.y + a.h / 2 + gap - textBox.top)}px)`;
 	});
 
 	// The first t at which the arch shape covers all four screen corners: from here you only see glass.
@@ -117,11 +143,6 @@ const rise = (u: number, m: number) =>
 			opacity: Math.min(1, u / GRID_FADE)
 		};
 	});
-
-	// Limewash plaster: soft darker clouds from SVG noise, rendered once as a tile and multiplied over the plaster colour.
-	const limewash = `url("data:image/svg+xml,${encodeURIComponent(
-		"<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.0025' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0 0.3 0.7 0 0 0 -0.35'/></filter><rect width='100%' height='100%' filter='url(#f)'/></svg>"
-	)}")`;
 </script>
 
 <svelte:window bind:scrollY bind:innerHeight bind:innerWidth />
@@ -129,11 +150,8 @@ const rise = (u: number, m: number) =>
 <GlassBackdrop {keys} {extra} />
 
 <div class="font-['Host_Grotesk_Variable',sans-serif] text-[#121211]">
-	<!-- difference blend keeps the header readable on both glass and plaster -->
-	<header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-6 text-white mix-blend-difference md:px-10">
-		<a href={resolve('/')} class="text-lg font-medium tracking-[3px] uppercase transition-opacity hover:opacity-60">T.</a>
-		<button aria-label="Open menu" class="transition-opacity hover:opacity-60"><MenuIcon size={24} strokeWidth={1.5} /></button>
-	</header>
+	<!-- tiles come in once the growing window reaches the header; before that it sits on plain plaster -->
+	<SiteHeader tiles={archAt(t).y - archAt(t).h / 2 < (md.current ? 68 : 60)} />
 
 	<main>
 		<!-- pinned for one screen: the arch opens up until you're inside the glass while the grid rises into it -->
@@ -154,9 +172,12 @@ const rise = (u: number, m: number) =>
 				></div>
 
 				<div
-					class={['relative z-10 flex h-full flex-col items-center justify-end px-[7%] pb-24 text-center md:w-1/2 md:items-start md:text-left md:justify-center md:pb-0 md:pl-[8vw]', t > 0.4 && 'pointer-events-none']}
+					class={['relative z-10 flex h-full flex-col items-center justify-center px-[7%] text-center md:w-1/2 md:items-start md:pl-[8vw] md:text-left', t > 0.4 && 'pointer-events-none']}
+					style:padding-top={md.current ? null : `${archAt(0).h + 72 + 24}px`}
+					style:padding-bottom={md.current ? null : '56px'}
 					style:opacity={Math.max(0, 1 - t * 2.5)}
-					style:transform="translateY({-t * 80}px)"
+					style:transform={heroPush}
+					bind:this={heroText}
 				>
 					<h1 class="py-[2vw] text-[clamp(2rem,6.5vw,4.5rem)] leading-[1.05] font-medium tracking-[0.02em] text-balance uppercase">Tessa Stained Glass</h1>
 					<div class="mt-[18px] mb-[26px] h-px w-3 bg-current md:mb-[30px] lg:mb-[38px]"></div>
@@ -164,25 +185,30 @@ const rise = (u: number, m: number) =>
 						Mirrors, windows &amp; commissions
 					</h2>
 					<a
-						href="mailto:hello@example.com"
+						href="mailto:{email}"
 						class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]"
 					>
 						Let's connect
 					</a>
 				</div>
 
-				<div class={['absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500', scrollY > 20 && 'pointer-events-none opacity-0']}>
-					<div class="h-[26px] w-px bg-current"></div>
-					<span class="mt-3 text-[13px] leading-[120%] font-medium uppercase">Scroll</span>
-				</div>
+				<!-- the grid's top meets the top of the screen after one screen of scrolling -->
+				<button
+					onclick={() => scrollTo({ top: innerHeight, behavior: 'smooth' })}
+					class={['absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity duration-500 hover:opacity-60', scrollY > 20 && 'pointer-events-none opacity-0']}
+				>
+					<span class="hidden h-[26px] w-px bg-current md:block"></span>
+					<span class="text-[13px] leading-[120%] font-medium uppercase md:mt-3">Scroll</span>
+				</button>
 			</div>
 		</section>
 
 		<!-- pulled up a full screen; the transform from `grid` places it during the pin -->
 		<section
+			id="work"
 			class="relative z-10 mx-auto w-full max-w-[1365px]"
 			style:margin-top="-100vh"
-			style:margin-bottom="4vw"
+			style:margin-bottom="max(20px, 4vw)"
 			style:transform={grid.transform}
 			style:transform-origin={grid.origin}
 			style:opacity={grid.opacity}
@@ -204,31 +230,45 @@ const rise = (u: number, m: number) =>
 							Pieces with a price are finished and ready to take home. The rest show the shapes, colours and sizes I
 							can make. See something you like? Let's make one for your own wall or window.
 						</p>
+						<a
+							href={resolve('/about')}
+							class="self-start rounded-full px-[32px] py-[16px] text-[14px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background"
+						>
+							About me
+						</a>
 					</div>
 				</div>
 			</div>
 			<div class="flex">
 				{#each columns as col, c (c)}
 					<div class="flex min-w-0 flex-1 flex-col gap-[40px] px-[20px]">
-						{#each col as pc (pc.src)}
-							<!-- ponytail: becomes a link once piece detail pages exist -->
-							<figure class="bg-background bg-blend-multiply shadow-2xl" style:background-image={limewash}>
+						{#each col as pc (pc.slug)}
+							<button
+								onclick={() => (open = pieces.indexOf(pc))}
+								class="group block w-full cursor-pointer bg-background bg-blend-multiply text-left shadow-2xl"
+								style:background-image={limewash}
+							>
 								<!-- ponytail: max-h crops very tall pieces (garden door); drop it once real photos are in -->
-								<img src={asset(pc.src)} alt={pc.name} class="max-h-[80vh] w-full object-cover transition-opacity duration-300 hover:opacity-90" />
-								<figcaption class="flex items-baseline justify-between gap-4 px-5 py-4 text-[15px]">
+								<img src={asset(pc.src)} alt={pc.name} class="max-h-[80vh] w-full object-cover transition-opacity duration-300 group-hover:opacity-90" />
+								<span class="flex items-baseline justify-between gap-4 px-5 py-4 text-[15px]">
 									<span class="font-medium">{pc.name}</span>
-									{#if pc.price}
+									{#if pc.sold}
+										<span class="shrink-0 text-[12px] tracking-[1.85px] uppercase opacity-60">Sold</span>
+									{:else if pc.price}
 										<span class="shrink-0">€{pc.price}</span>
 									{:else}
 										<span class="shrink-0 text-[12px] tracking-[1.85px] uppercase opacity-60">Portfolio</span>
 									{/if}
-								</figcaption>
-							</figure>
+								</span>
+							</button>
 						{/each}
 					</div>
 				{/each}
 			</div>
 		</section>
 	</main>
+
+	<!-- a piece link (#slug) opens over the grid, not over the hero -->
+	<PieceDialog {pieces} bind:index={open} onlink={() => scrollTo(0, window.innerHeight)} />
 
 </div>

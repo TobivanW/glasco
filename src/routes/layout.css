@@ -143,11 +143,13 @@
 	* {
 		@apply border-border outline-ring/50;
 	}
+	/* background on the root, not body: with it on body, setting any root background (see the scrollbar rules)
+	   would paint body over the fixed glass canvas behind the page */
 	body {
-		@apply bg-background text-foreground;
+		@apply text-foreground;
 	}
 	html {
-		@apply font-sans;
+		@apply bg-background font-sans;
 	}
 }
 
@@ -162,4 +164,63 @@
 	background:
 		linear-gradient(135deg, oklch(1 0 0 / 0.3), transparent 35%, oklch(1 0 0 / 0.12) 65%, transparent),
 		color-mix(in oklch, var(--glass) 82%, transparent);
+}
+
+/* Native scrollbars, styled to the design. The page's own scrollbar is a strip of lead: a light thumb on a dark
+   track. Its space stays reserved (gutter) and the root turns lead-coloured while an overlay locks the page, so the
+   empty gutter is the same dark strip: no shift, no white bar. Inner scrollers (plaster panels) get a thin dark thumb
+   on a clear track. Phones keep their own overlay scrollbars. */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(18 18 17 / 0.35) transparent;
+}
+:root {
+	scrollbar-gutter: stable;
+	scrollbar-color: #b9b2a7 #121211;
+}
+
+/* no page scroll behind an open overlay (menu, piece detail) */
+:root:has(dialog[open]) {
+	overflow: hidden;
+	background: #121211;
+}
+
+/* Overlay open/close (menu, piece detail): the dialog fades, its .rise children drift in after it, staggered by --i.
+   @starting-style gives the "from" state on open; allow-discrete keeps it visible while it fades out on close. */
+dialog.overlay {
+	opacity: 0;
+	transition:
+		opacity 0.35s ease,
+		display 0.35s allow-discrete,
+		overlay 0.35s allow-discrete;
+}
+dialog.overlay[open] {
+	opacity: 1;
+	@starting-style {
+		opacity: 0;
+	}
+}
+dialog.overlay .rise {
+	--from: 0 18px;
+	opacity: 0;
+	translate: var(--from);
+	transition:
+		opacity 0.6s ease calc(var(--i, 0) * 60ms + 80ms),
+		translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 60ms + 80ms),
+		color 0.3s,
+		background-color 0.3s;
+}
+dialog.overlay[open] .rise {
+	opacity: 1;
+	translate: 0 0;
+	@starting-style {
+		opacity: 0;
+		translate: var(--from);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	dialog.overlay,
+	dialog.overlay .rise {
+		transition: none;
+	}
 }

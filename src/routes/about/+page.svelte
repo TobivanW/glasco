@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	// ponytail: about-page prototype with placeholder copy; the keys are the part to tune
+	import { asset, resolve } from '$app/paths';
+	// ponytail: about page with lorem ipsum placeholder copy; the glass keys below drive the scroll story
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import SiteHeader from '#lib/SiteHeader.svelte';
+	import { email, limewash } from '#lib/site.js';
 
 	const day = [1, 0.97, 0.9], golden = [1, 0.78, 0.55], sunset = [1, 0.6, 0.42], lamp = [1, 0.82, 0.6];
 	const window_ = { style: 1, palette: 'Sunset window', scale: 2.2, warp: 0.05, night: 0, glow: 1 };
@@ -25,54 +26,71 @@
 	];
 
 	let main = $state<HTMLElement>();
-	const card = 'came max-w-md rounded-2xl bg-background/85 p-8 shadow-2xl backdrop-blur-sm';
+
+	// Same plaster panels, labels and pills as the landing page.
+	const panel = 'max-w-[560px] bg-background bg-blend-multiply px-8 py-12 shadow-2xl md:px-14 md:py-16';
+	const label = 'text-[13px] font-medium tracking-[1.85px] uppercase';
+	const pill =
+		'rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-[#121211] hover:text-background';
+
+	// The story: each chapter sits over a stage of the glass changing behind it.
+	// ponytail: placeholder photos from static/placeholder; swap for studio and process shots.
+	const chapters: { label: string; title: string; side: string; img?: Parameters<typeof asset>[0] }[] = [
+		{ label: 'Clear glass', title: 'It starts with a sheet of light', side: 'left', img: 'placeholder/sunset-window.webp' },
+		{ label: 'The making', title: 'Cut, grind, foil, solder', side: 'right' },
+		{ label: 'Style', title: 'Soft shapes, bold colour', side: 'left', img: 'placeholder/iridescent-mirror.webp' },
+		{ label: 'Commissions', title: 'Made for your light', side: 'right', img: 'placeholder/garden-door.webp' }
+	];
+	const lorem =
+		'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 </script>
 
 <GlassBackdrop {keys} container={main} />
+<SiteHeader />
 
-<main bind:this={main}>
-	<section class="grid min-h-screen place-items-center px-6">
-		<div class="{card} text-center">
-			<p class="text-sm tracking-widest text-muted-foreground uppercase">About</p>
-			<h1 class="my-2 text-5xl font-semibold">Meet Tessa</h1>
-			<p class="text-muted-foreground">Placeholder: one line about who she is. Scroll ↓</p>
+<main bind:this={main} class="font-['Host_Grotesk_Variable',sans-serif] text-[#121211]">
+	<section class="flex min-h-screen items-center justify-center px-6 pt-24 pb-12">
+		<div class="flex max-w-[1000px] flex-col bg-background bg-blend-multiply shadow-2xl md:flex-row" style:background-image={limewash}>
+			<img src={asset('placeholder/tessa.webp')} alt="Tessa with one of her mirrors" class="max-h-[70vh] w-full object-cover md:w-[45%]" />
+			<div class="flex flex-col justify-center px-8 py-12 md:px-14">
+				<p class={label}>About</p>
+				<div class="mt-[18px] mb-[26px] h-px w-3 bg-current"></div>
+				<h1 class="text-[clamp(2rem,5vw,3.75rem)] leading-[1.05] font-medium tracking-[0.02em] text-balance uppercase">Meet Tessa</h1>
+				<p class="mt-6 text-[17px] leading-relaxed md:text-[19px]">
+					Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna
+					aliqua.
+				</p>
+				<p class="mt-10 {label} opacity-60">Scroll ↓</p>
+			</div>
 		</div>
 	</section>
 
-	<section class="flex min-h-[150vh] items-center px-6 md:px-20">
-		<div class={card}>
-			<h2 class="mb-2 text-2xl font-semibold">It starts as clear glass</h2>
-			<p class="text-muted-foreground">Placeholder: how she got into glass. The pane behind drains to clear, textured glass.</p>
-		</div>
-	</section>
+	{#each chapters as ch (ch.title)}
+		<section class={['flex min-h-[150vh] items-center px-6 md:px-[8vw]', ch.side === 'right' && 'justify-end']}>
+			<div class="max-w-[560px] bg-background bg-blend-multiply shadow-2xl" style:background-image={limewash}>
+				{#if ch.img}
+					<img src={asset(ch.img)} alt="" class="max-h-[55vh] w-full object-cover" />
+				{/if}
+				<div class="px-8 py-12 md:px-14 md:py-16">
+				<p class={label}>{ch.label}</p>
+				<div class="mt-[18px] mb-[26px] h-px w-3 bg-current"></div>
+				<h2 class="text-[clamp(1.75rem,3.5vw,2.75rem)] leading-[1.05] font-medium tracking-[0.02em] text-balance uppercase">{ch.title}</h2>
+				<p class="mt-6 text-[17px] leading-relaxed">{lorem}</p>
+				</div>
+			</div>
+		</section>
+	{/each}
 
-	<section class="flex min-h-[150vh] items-center justify-end px-6 md:px-20">
-		<div class={card}>
-			<h2 class="mb-2 text-2xl font-semibold">Cut, grind, foil, solder</h2>
-			<p class="text-muted-foreground">Placeholder: the making. Colour seeps back, the lead thins and is soldered back in.</p>
-		</div>
-	</section>
-
-	<section class="flex min-h-[150vh] items-center px-6 md:px-20">
-		<div class={card}>
-			<h2 class="mb-2 text-2xl font-semibold">Her style</h2>
-			<p class="text-muted-foreground">Placeholder: shapes and colours she loves. The window re-leads itself into the teal round mirror.</p>
-		</div>
-	</section>
-
-	<section class="flex min-h-[150vh] items-center justify-end px-6 md:px-20">
-		<div class={card}>
-			<h2 class="mb-2 text-2xl font-semibold">Made for your light</h2>
-			<p class="text-muted-foreground">Placeholder: pieces made for a specific window or wall. The sun sets; the glass becomes the blue river.</p>
-		</div>
-	</section>
-
-	<section class="grid min-h-screen place-items-center px-6">
-		<div class="{card} text-center">
-			<h2 class="mb-4 text-3xl font-semibold">Bring some light home</h2>
-			<div class="flex flex-wrap justify-center gap-3">
-				<Button size="lg" href={resolve('/')}>See the pieces</Button>
-				<Button size="lg" variant="secondary">Commission a piece</Button>
+	<section class="flex min-h-screen items-center justify-center px-6">
+		<div class="{panel} text-center" style:background-image={limewash}>
+			<p class={label}>Work &amp; shop</p>
+			<div class="mx-auto mt-[18px] mb-[26px] h-px w-3 bg-current"></div>
+			<h2 class="text-[clamp(1.75rem,4vw,3rem)] leading-[1.05] font-medium tracking-[0.02em] text-balance uppercase">Bring some light home</h2>
+			<p class="mt-6 text-[17px] leading-relaxed">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
+			<div class="mt-10 flex flex-wrap justify-center gap-4">
+				<!-- noscroll: the home page smooth-scrolls through the window to the grid itself -->
+				<a href="{resolve('/')}#work" data-sveltekit-noscroll class={pill}>See the work</a>
+				<a href="mailto:{email}" class={pill}>Start a commission</a>
 			</div>
 		</div>
 	</section>
