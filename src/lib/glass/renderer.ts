@@ -8,7 +8,14 @@ export const palettes: Record<string, string[]> = {
 	Garden: ['#2f9e44', '#63b52f', '#a9c23f', '#1f7a3a', '#c9d98a', '#e4ecd8'],
 	Ember: ['#c8102e', '#e8432c', '#f07a2a', '#a50f2a', '#d9381e', '#f2a03d'],
 	Blush: ['#f4c6cf', '#efb3c0', '#f8d8de', '#e9a3b3', '#f6cdd5', '#fbe4e8'],
-	Brand: ['#2a4fd1', '#6f78d6', '#2aa29a', '#3f9a4f', '#e8b44a', '#d23b30']
+	Brand: ['#2a4fd1', '#6f78d6', '#2aa29a', '#3f9a4f', '#e8b44a', '#d23b30'],
+	// two-colour families with a light accent, for the geometric arcs on the home page
+	'Amber & teal': ['#e8a33a', '#f2c35b', '#16867c', '#2bb3a6', '#c9772a', '#f4ead2'],
+	'Cobalt & gold': ['#1c3fd6', '#2f56e8', '#e8b44a', '#f2cf6e', '#1b2a8b', '#f1e9d2'],
+	'Rose & sage': ['#d9798b', '#ec9fae', '#7fa37a', '#a8c49a', '#b85a6e', '#f3e6e0'],
+	'Plum & ochre': ['#6b2f6e', '#8d4a8f', '#d99a2b', '#e9b955', '#4b1f52', '#efe2c8'],
+	'Ruby & blue': ['#b3132f', '#d8364a', '#2a5bd1', '#5b82e8', '#7d0f25', '#f2e9da'],
+	'Moss & honey': ['#3f7a3a', '#5e9b45', '#e3b23c', '#f0cd6b', '#2b5a2d', '#eef0dc']
 };
 
 export type Params = {
@@ -61,7 +68,9 @@ export function runGlass(canvas: HTMLCanvasElement, frame: (t: number) => Unifor
 	const loc = (n: string) => (locs.has(n) ? locs.get(n)! : locs.set(n, gl.getUniformLocation(prog, n)).get(n)!);
 
 	let raf = 0;
+	let last = ''; // the uniforms of the frame on screen: redraw only when something changed (scroll, mouse, theme, size)
 	const tick = (ms: number) => {
+		raf = requestAnimationFrame(tick);
 		const dpr = Math.min(devicePixelRatio, 1.5); // ponytail: capped for laptops, tune per device later
 		const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
 		if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -69,6 +78,10 @@ export function runGlass(canvas: HTMLCanvasElement, frame: (t: number) => Unifor
 		const t = ms / 1000;
 		const u: Uniforms = { u_res: [w, h], u_time: t, u_mix: 0, u_style2: 0, u_night: 0, u_lightCol: [1, 1, 1], ...frame(t) };
 		u.u_lead = (u.u_lead as number) * dpr;
+		if (!u.u_drift) delete u.u_time; // the pattern only moves with drift; otherwise time changes nothing
+		const key = JSON.stringify(u);
+		if (key === last) return;
+		last = key;
 		for (const [k, v] of Object.entries(u)) {
 			const l = loc(k);
 			if (ints.has(k)) gl.uniform1i(l, v as number);
@@ -77,7 +90,6 @@ export function runGlass(canvas: HTMLCanvasElement, frame: (t: number) => Unifor
 			else gl.uniform3fv(l, v);
 		}
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
-		raf = requestAnimationFrame(tick);
 	};
 	raf = requestAnimationFrame(tick);
 	return () => cancelAnimationFrame(raf);

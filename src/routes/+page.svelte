@@ -12,9 +12,9 @@
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { presets } from '#lib/glass/renderer.js';
 
-	// A random preset and pattern on every load.
-	const names = Object.keys(presets);
-	const p = presets[names[Math.floor(Math.random() * names.length)]];
+	// Geometric arcs only, low wobble; a random colour combo and pattern on every load.
+	const combos = ['Amber & teal', 'Cobalt & gold', 'Rose & sage', 'Plum & ochre', 'Ruby & blue', 'Moss & honey', 'Sunset window', 'Ember'];
+	const p = { ...presets['Ember arcs'], palette: combos[Math.floor(Math.random() * combos.length)], warp: 0.02 };
 	const keys: GlassKey[] = [{ ...p, at: 0, night: 0, lightCol: [1, 0.97, 0.9], light: [-0.8, 0.45] }];
 	const seed = Math.floor(Math.random() * 100);
 
@@ -86,12 +86,15 @@
 	$effect(() => {
 		const el = heroText;
 		if (!el) return;
-		// measured after layout settles (padding/size changes on resize or the phone/desktop switch), minus the push
+		// measured after layout settles (padding/size changes on resize or the phone/desktop switch), minus the push.
+		// Relative to the pinned hero, not the screen: a phone's address bar resizes the page while you're down in the
+		// grid, and a screen-relative top from there pushed the text out of view once you scrolled back up.
 		const measure = () => {
 			const range = document.createRange();
 			range.selectNodeContents(el);
 			const r = range.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform);
-			textBox = { right: r.right - m.m41, top: r.top - m.m42 };
+			const box = el.parentElement!.getBoundingClientRect();
+			textBox = { right: r.right - box.left - m.m41, top: r.top - box.top - m.m42 };
 		};
 		const ro = new ResizeObserver(measure);
 		ro.observe(el);

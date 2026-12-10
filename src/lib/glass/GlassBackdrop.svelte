@@ -78,7 +78,8 @@
 			s.u_light = [(s.u_light[0] * innerWidth) / innerHeight / 2, s.u_light[1]];
 			// with a mouse the light follows the cursor (same units: offset from centre / screen height)
 			if (mouse) {
-				lit = (lit ?? s.u_light).map((v, i) => v + (mouse![i] - v) * 0.12);
+				// snaps when close, so the light comes to rest and the glass stops redrawing
+				lit = (lit ?? s.u_light).map((v, i) => (Math.abs(mouse![i] - v) < 1e-3 ? mouse![i] : v + (mouse![i] - v) * 0.12));
 				s.u_light = lit;
 			}
 			return {

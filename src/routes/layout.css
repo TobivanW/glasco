@@ -191,6 +191,7 @@
 	scrollbar-color: rgb(18 18 17 / 0.35) transparent;
 }
 :root {
+	overscroll-behavior: none; /* no rubber-band bounce past the top or bottom of the page */
 	scrollbar-gutter: stable;
 	scrollbar-color: #b9b2a7 #121211;
 }
