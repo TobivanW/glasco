@@ -183,7 +183,7 @@
 }
 
 /* Native scrollbars, styled to the design. The page's own scrollbar is a strip of lead: a light thumb on a dark
-   track. Its space stays reserved (gutter) and the root turns lead-coloured while an overlay locks the page, so the
+   track. Its space stays reserved (gutter, mirrored on the left) and the root turns lead-coloured while an overlay locks the page, so the
    empty gutter is the same dark strip: no shift, no white bar. Inner scrollers (plaster panels) get a thin dark thumb
    on a clear track. Phones keep their own overlay scrollbars. */
 * {
@@ -192,7 +192,7 @@
 }
 :root {
 	overscroll-behavior: none; /* no rubber-band bounce past the top or bottom of the page */
-	scrollbar-gutter: stable;
+	scrollbar-gutter: stable both-edges; /* same strip on the left, so the page sits centred */
 	scrollbar-color: #b9b2a7 #121211;
 }
 

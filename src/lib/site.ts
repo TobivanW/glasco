@@ -1,5 +1,14 @@
 import type { asset } from '$app/paths';
 
+// Where the site lives, without the base path (resolve() adds that). Used for canonical URLs, sitemap and share cards.
+// ponytail: GitHub Pages demo; set to the real domain when it moves.
+export const origin = 'https://tobivanw.github.io';
+// Absolute URL for a resolve()/asset() path. Prerendered pages get relative paths ("./x"), so resolve against the page URL.
+export const abs = (path: string, url: { href: string }) => origin + new URL(path, url.href).pathname;
+export const siteName = 'Tessa Stained Glass';
+export const siteDescription =
+	'Handmade stained-glass mirrors, window panels and commissions by Tessa. Finished pieces for sale, and new ones made to order for your light.';
+
 export const email = 'notjustonething@hotmail.com';
 export const instagram = 'https://www.instagram.com/tessadoetdingen/';
 
@@ -24,3 +33,6 @@ export type Piece = {
 	price?: number; // set = for sale, otherwise a portfolio piece that shows what's possible
 	sold?: boolean; // for-sale piece that has been sold: stays in the grid as an example
 };
+
+// One line on where a piece stands, for search, share cards and llms.txt.
+export const pieceStatus = (pc: Piece) => (pc.sold ? 'Sold' : pc.price ? `For sale, €${pc.price}` : 'Portfolio piece, can be commissioned');

@@ -35,6 +35,12 @@ Read this before changing anything visual.
   `openContact()`.
 - Links and assets through `resolve()` / `asset()` from `$app/paths` (the site runs under `/glasco` on Pages).
   Prerendered: every `#anchor` must exist on the page or the build fails.
+- SEO: every public page renders `<Meta>` (title, description, canonical, share card) and is listed in
+  `src/routes/sitemap.xml`; `llms.txt` and `robots.txt` are generated routes. Dev pages get `noindex`. Absolute URLs
+  via `abs()` from `site.ts` (prerendered paths are relative).
+- Pieces have their own URL, `/pieces/[slug]`: the home page with that piece's overlay open (the overlay keeps the URL
+  in step). Share cards are generated at build time by `src/routes/og/[slug].png` (satori + sharp). `/admin` lists
+  the site's settings and pieces with their cards (read-only for now).
 - Pieces come from `src/lib/data/pieces.json`; a backend replaces it later (so pieces can be marked sold).
 - Contact form posts to Forminit with its field names (`fi-sender-email`, `fi-text-message`, `fi-file-images[]`…,
   others are dropped) and needs `Accept: application/json`. Images are compressed in the browser (`compress.ts`).

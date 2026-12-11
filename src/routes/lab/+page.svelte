@@ -46,6 +46,8 @@
 	}
 </script>
 
+<svelte:head><title>Lab</title><meta name="robots" content="noindex" /></svelte:head>
+
 <svelte:window {onpointermove} />
 
 <canvas bind:this={canvas} class="fixed inset-0 h-full w-full"></canvas>

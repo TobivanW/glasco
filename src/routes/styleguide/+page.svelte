@@ -9,6 +9,8 @@
 	let dark = $state(false);
 </script>
 
+<svelte:head><title>Styleguide</title><meta name="robots" content="noindex" /></svelte:head>
+
 <main class={['min-h-screen bg-background p-10 text-foreground', dark && 'dark']}>
 	<div class="mx-auto max-w-3xl space-y-10">
 		<header class="flex items-center justify-between">

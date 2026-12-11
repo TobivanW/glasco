@@ -3,6 +3,7 @@
 	// ponytail: about page with lorem ipsum placeholder copy; the glass keys below drive the scroll story
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import Meta from '#lib/Meta.svelte';
 	import { openContact } from '#lib/contact.svelte.js';
 
 	const day = [1, 0.97, 0.9], golden = [1, 0.78, 0.55], sunset = [1, 0.6, 0.42], lamp = [1, 0.82, 0.6];
@@ -45,6 +46,11 @@
 		'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 </script>
 
+<Meta
+	title="About Tessa | Tessa Stained Glass"
+	description="Meet Tessa, a stained-glass artist who cuts, foils and solders mirrors and windows by hand, and makes commissions to fit your space and light."
+	image={asset('placeholder/tessa.webp')}
+/>
 <GlassBackdrop {keys} container={main} />
 <SiteHeader />
 

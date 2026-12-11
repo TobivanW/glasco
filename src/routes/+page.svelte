@@ -2,6 +2,7 @@
 	// ponytail: landing prototype with placeholder copy. Type sizes, breakpoints and grid copied from the
 	// parallax-artist-portfolio demo; the hero is ours: plaster with an arched window that opens into the glass.
 	import '@fontsource-variable/host-grotesk';
+	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { asset } from '$app/paths';
@@ -11,6 +12,9 @@
 	import { resolve } from '$app/paths';
 	import GlassBackdrop, { type GlassKey } from '#lib/glass/GlassBackdrop.svelte';
 	import { presets } from '#lib/glass/renderer.js';
+	import Meta from '#lib/Meta.svelte';
+	import { page } from '$app/state';
+	import { abs, siteName, siteDescription, email, instagram, pieceStatus, type Piece } from '#lib/site.js';
 
 	// Geometric arcs only, low wobble; a random colour combo and pattern on every load.
 	const combos = ['Amber & teal', 'Cobalt & gold', 'Rose & sage', 'Plum & ochre', 'Ruby & blue', 'Moss & honey', 'Sunset window', 'Ember'];
@@ -18,16 +22,59 @@
 	const keys: GlassKey[] = [{ ...p, at: 0, night: 0, lightCol: [1, 0.97, 0.9], light: [-0.8, 0.45] }];
 	const seed = Math.floor(Math.random() * 100);
 
-	let { data } = $props();
+	// Also the piece pages (/pieces/[slug]): this page with `piece` open.
+	let { data }: { data: { pieces: Piece[]; piece?: Piece } } = $props();
 	const pieces = $derived(data.pieces);
-	let open = $state<number | null>(null); // index of the piece shown in the detail overlay
+	// svelte-ignore state_referenced_locally
+	let open = $state<number | null>(data.piece ? data.pieces.indexOf(data.piece) : null); // index of the piece shown in the detail overlay
+	const current = $derived(open === null ? null : pieces[open]);
 
-	// #work (e.g. "See the work" on the about page): glide through the opening window down to the grid.
-	afterNavigate(({ to }) => {
-		if (to?.url.hash !== '#work') return;
-		scrollTo(0, 0);
-		setTimeout(() => scrollTo({ top: innerHeight, behavior: 'smooth' }), 300);
+	// schema.org for search engines and AI crawlers: Tessa, and every piece (priced = Product with an offer).
+	const home = $derived(abs(resolve('/'), page.url));
+	const tessa = $derived({ '@id': home + '#tessa' });
+	const pieceUrl = (pc: Piece) => abs(resolve('/pieces/[slug]', { slug: pc.slug }), page.url);
+	const item = (pc: Piece) => ({
+		'@type': pc.price ? 'Product' : 'VisualArtwork',
+		name: pc.name,
+		description: pc.about,
+		image: abs(asset(pc.src), page.url),
+		url: pieceUrl(pc),
+		...(pc.price
+			? { brand: { '@type': 'Brand', name: siteName }, offers: { '@type': 'Offer', price: pc.price, priceCurrency: 'EUR', availability: 'https://schema.org/' + (pc.sold ? 'SoldOut' : 'InStock'), url: pieceUrl(pc) } }
+			: { creator: tessa, artMedium: 'Stained glass', artform: pc.kind.split(',')[0] })
 	});
+	const ld = $derived(current ? { '@context': 'https://schema.org', ...item(current) } : {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{ '@type': 'Person', '@id': home + '#tessa', name: 'Tessa', jobTitle: 'Stained-glass artist', url: home, image: abs(asset('placeholder/tessa.webp'), page.url), email: 'mailto:' + email, sameAs: [instagram] },
+			{ '@type': 'WebSite', name: siteName, url: home, description: siteDescription, author: tessa },
+			{
+				'@type': 'ItemList',
+				name: 'Stained-glass pieces',
+				itemListElement: pieces.map((pc, i) => ({ '@type': 'ListItem', position: i + 1, item: item(pc) }))
+			}
+		]
+	});
+
+	// A piece page opens over the grid, not over the hero.
+	onMount(() => data.piece && scrollTo(0, lvh?.clientHeight ?? innerHeight));
+
+	// #work (e.g. "See the work" on the about page) glides through the opening window down to the grid; #<slug> glides
+	// on to that piece in the grid (its page is /pieces/<slug>). Measured once the photos above it are in (they set the
+	// heights), with offsetTop, which ignores the grid's rise transform: where the piece sits once the grid has settled.
+	// 96px keeps it clear of the header.
+	async function toHash(hash: string) {
+		const el = hash === 'work' || pieces.some((pc) => pc.slug === hash) ? document.getElementById(hash) : null;
+		if (!el) return;
+		if (scrollY < innerHeight) scrollTo(0, 0);
+		const wait = new Promise((r) => setTimeout(r, 300));
+		await Promise.all([...document.querySelectorAll<HTMLImageElement>('#work img')].map((img) => img.decode().catch(() => {})));
+		let top = 0;
+		for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+		await wait;
+		scrollTo({ top: hash === 'work' ? innerHeight : top - 96, behavior: 'smooth' });
+	}
+	afterNavigate(({ to }) => to?.url.hash && toHash(to.url.hash.slice(1)));
 
 	// 1 column on phones, 2 from md, 3 from lg; pieces dealt round-robin so reading order stays left to right.
 	const md = new MediaQuery('min-width: 768px', true);
@@ -41,6 +88,7 @@
 	// The full screen height (100lvh, as if the phone's browser bar were hidden), not window.innerHeight: it doesn't
 	// change while the bar slides away on scroll, so nothing recalculates or resizes mid-scroll.
 	let innerHeight = $state(1);
+	let lvh = $state<HTMLElement>(); // read directly where the binding may not have run yet (on load)
 	let innerWidth = $state(1);
 
 	// Scroll timing knobs:
@@ -161,9 +209,19 @@ const rise = (u: number, m: number) =>
 	});
 </script>
 
-<svelte:window bind:scrollY bind:innerWidth />
-<div class="pointer-events-none invisible fixed top-0 h-lvh w-0" bind:clientHeight={innerHeight}></div>
+<svelte:window onhashchange={() => toHash(location.hash.slice(1))} bind:scrollY bind:innerWidth />
+<div class="pointer-events-none invisible fixed top-0 h-lvh w-0" bind:this={lvh} bind:clientHeight={innerHeight}></div>
 
+{#if current}
+	<Meta
+		title="{current.name} | {siteName}"
+		description="{current.about} {pieceStatus(current)}."
+		image={resolve('/og/[slug].png', { slug: current.slug })}
+		{ld}
+	/>
+{:else}
+	<Meta title="{siteName}: handmade mirrors, windows & commissions" description={siteDescription} {ld} />
+{/if}
 <GlassBackdrop {keys} {extra} />
 
 <div class="font-['Host_Grotesk_Variable',sans-serif] text-foreground">
@@ -266,8 +324,15 @@ const rise = (u: number, m: number) =>
 				{#each columns as col, c (c)}
 					<div class="flex min-w-0 flex-1 flex-col gap-[40px] px-[20px]">
 						{#each col as pc (pc.slug)}
-							<button
-								onclick={() => (open = pieces.indexOf(pc))}
+							<!-- a real link, so crawlers and new tabs reach the piece page; a plain click opens the overlay -->
+							<a
+								id={pc.slug}
+								href={resolve('/pieces/[slug]', { slug: pc.slug })}
+								onclick={(e) => {
+									if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+									e.preventDefault();
+									open = pieces.indexOf(pc);
+								}}
 								class="group block w-full cursor-pointer plaster text-left shadow-2xl"
 							>
 								<!-- ponytail: max-h crops very tall pieces (garden door); drop it once real photos are in -->
@@ -282,7 +347,7 @@ const rise = (u: number, m: number) =>
 										<span class="shrink-0 text-[12px] tracking-[1.85px] uppercase opacity-60">Portfolio</span>
 									{/if}
 								</span>
-							</button>
+							</a>
 						{/each}
 					</div>
 				{/each}
@@ -290,7 +355,6 @@ const rise = (u: number, m: number) =>
 		</section>
 	</main>
 
-	<!-- a piece link (#slug) opens over the grid, not over the hero -->
-	<PieceDialog {pieces} bind:index={open} onlink={() => scrollTo(0, innerHeight)} />
+	<PieceDialog {pieces} bind:index={open} />
 
 </div>

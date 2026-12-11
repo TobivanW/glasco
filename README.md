@@ -9,7 +9,7 @@ Live demo: https://tobivanw.github.io/glasco/
 
 - **Home (`/`)**: a hand-drawn stained-glass window (WebGL shader) fills the screen and zooms as you scroll, then the
   grid of pieces slides in over it. Click a piece for its story, price or "one like it" request. Pieces link
-  directly with `/#slug`.
+  directly with `/pieces/<slug>`.
 - **About (`/about`)**: Tessa's story, chapter by chapter.
 - **Contact**: one form everywhere (hero, menu, above the grid, about page, piece overlay) for questions,
   reservations and commission ideas, with inspiration links and photos.
