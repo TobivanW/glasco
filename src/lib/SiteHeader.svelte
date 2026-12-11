@@ -26,6 +26,7 @@
 		'rounded-full px-[36px] py-[16px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-colors duration-300 hover:bg-[#f3efe7] hover:text-[#121211]';
 	const links: { label: string; href?: string; action?: () => void; external?: boolean }[] = [
 		{ label: 'Home', href: home },
+		{ label: 'Work & shop', href: home + '#work' },
 		{ label: 'About', href: resolve('/about') },
 		{ label: 'Contact', action: openContact },
 		{ label: 'Instagram', href: instagram, external: true }

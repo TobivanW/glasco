@@ -23,8 +23,14 @@ export type Params = {
 	streak: number; rough: number; warp: number; glow: number; drift: number; solder: boolean;
 };
 const base = { seed: 7, streak: 0.6, rough: 0.5, glow: 0.1, drift: 0, solder: false };
-// Presets lifted from Tessa's actual pieces
+// Presets: organic ones first (Tessa prefers the soft shapes of her mirrors to straight window lines; big calm pieces,
+// clear glass between colour), then ones lifted from her actual pieces.
 export const presets: Record<string, Params> = {
+	'Pebbles': { ...base, style: 0, palette: 'Rose & sage', scale: 2.4, lead: 8, clear: 0.45, warp: 0.35 },
+	'Puddles': { ...base, style: 0, palette: 'Rose & sage', scale: 1.6, lead: 8, clear: 0.55, warp: 0.9 },
+	'Soft mosaic': { ...base, style: 0, palette: 'Blush', scale: 3.5, lead: 7, clear: 0.35, warp: 0.6, rough: 0.8 },
+	'Rivers': { ...base, style: 2, palette: 'Rose & sage', scale: 2.2, lead: 8, clear: 0.45, warp: 0.5 },
+	'Waves': { ...base, style: 2, palette: 'Teal', scale: 1.5, lead: 8, clear: 0.5, warp: 0.9 },
 	'Teal round mirror': { ...base, style: 0, palette: 'Teal', scale: 5, lead: 7, clear: 0.7, warp: 0.5 },
 	'Sunset window': { ...base, style: 1, palette: 'Sunset window', scale: 2.2, lead: 8, clear: 0.35, warp: 0.05, streak: 0.3 },
 	'Blue river': { ...base, style: 2, palette: 'Cobalt', scale: 3.5, lead: 7, clear: 0.5, warp: 0.3 },

@@ -17,7 +17,7 @@
 
 	const intents: { value: Intent; label: string }[] = $derived(piece
 		? [
-				{ value: 'reserve', label: 'Reserve it' },
+				...(piece.price && !piece.sold ? [{ value: 'reserve' as const, label: 'Reserve it' }] : []), // portfolio and sold pieces can't be reserved
 				{ value: 'commission', label: 'One like it' },
 				{ value: 'question', label: 'A question' }
 			]

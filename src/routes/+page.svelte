@@ -59,22 +59,54 @@
 	// A piece page opens over the grid, not over the hero.
 	onMount(() => data.piece && scrollTo(0, lvh?.clientHeight ?? innerHeight));
 
-	// #work (e.g. "See the work" on the about page) glides through the opening window down to the grid; #<slug> glides
-	// on to that piece in the grid (its page is /pieces/<slug>). Measured once the photos above it are in (they set the
-	// heights), with offsetTop, which ignores the grid's rise transform: where the piece sits once the grid has settled.
-	// 96px keeps it clear of the header.
-	async function toHash(hash: string) {
+	// Smooth scroll we can pace: the browser's own is over in half a second, too quick to see the window open. Eases
+	// in and out, longer for longer trips; stops as soon as you scroll yourself; jumps straight there with reduced motion.
+	let glideId = 0;
+	function glide(top: number) {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return scrollTo(0, top);
+		const id = ++glideId, from = scrollY, t0 = performance.now();
+		const ms = Math.min(Math.max(600 + Math.abs(top - from) * 0.5, 900), 2000);
+		const stop = () => glideId++;
+		addEventListener('wheel', stop, { once: true, passive: true });
+		addEventListener('touchstart', stop, { once: true, passive: true });
+		const step = (now: number) => {
+			if (id !== glideId) return;
+			const k = Math.min((now - t0) / ms, 1);
+			scrollTo(0, from + (top - from) * (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2));
+			if (k < 1) requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	}
+
+	// #work ("See the work" in the hero, the menu, the about page) glides through the opening window down to the grid;
+	// #<slug> glides on to that piece in the grid (its page is /pieces/<slug>). Measured once the photos above it are in
+	// (they set the heights), with offsetTop, which ignores the grid's rise transform: where the piece sits once the
+	// grid has settled. 96px keeps it clear of the header. `load`: arriving from elsewhere, the browser may have
+	// jumped to the anchor already, so start from the top.
+	async function toHash(hash: string, load = false) {
 		const el = hash === 'work' || pieces.some((pc) => pc.slug === hash) ? document.getElementById(hash) : null;
-		if (!el) return;
-		if (scrollY < innerHeight) scrollTo(0, 0);
-		const wait = new Promise((r) => setTimeout(r, 300));
+		if (!el) return false;
+		if (load && scrollY < innerHeight) scrollTo(0, 0);
+		const wait = load && new Promise((r) => setTimeout(r, 300));
 		await Promise.all([...document.querySelectorAll<HTMLImageElement>('#work img')].map((img) => img.decode().catch(() => {})));
 		let top = 0;
 		for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
 		await wait;
-		scrollTo({ top: hash === 'work' ? innerHeight : top - 96, behavior: 'smooth' });
+		glide(hash === 'work' ? innerHeight : top - 96);
+		return true;
 	}
-	afterNavigate(({ to }) => to?.url.hash && toHash(to.url.hash.slice(1)));
+	afterNavigate(({ to }) => to?.url.hash && toHash(to.url.hash.slice(1), true));
+	// Links to #work or #<slug> on this page glide every time, also when the address already ends in that hash.
+	// Capture phase: before SvelteKit's own link handling sees the click.
+	function onclick(e: MouseEvent) {
+		const a = (e.target as Element).closest?.('a');
+		if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		const url = new URL(a.href);
+		const hash = url.hash.slice(1);
+		if (url.pathname !== location.pathname || !(hash === 'work' || pieces.some((pc) => pc.slug === hash))) return;
+		e.preventDefault();
+		toHash(hash);
+	}
 
 	// 1 column on phones, 2 from md, 3 from lg; pieces dealt round-robin so reading order stays left to right.
 	const md = new MediaQuery('min-width: 768px', true);
@@ -91,6 +123,9 @@
 	let lvh = $state<HTMLElement>(); // read directly where the binding may not have run yet (on load)
 	let innerWidth = $state(1);
 
+	const heroPill =
+		'rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]';
+
 	// Scroll timing knobs:
 	const ARCH_DONE = 0.45; // share of the first screen of scrolling it takes the arch to fill the screen
 	// Glass piece size in the hero window: higher = smaller pieces, more of the pattern visible (zoomed out).
@@ -100,9 +135,10 @@
 	// instead of smaller ones (the lead lines are fixed px and would crowd them).
 	const PHONE_REF = 844;
 	const LEAD_PHONE = 5; // lead line width on phones in px (desktop uses the preset's, 7)
-	// How much smaller the pieces get while the window opens (0.8 = 80% more pieces by the time it fills the screen).
-	const GLASS_ZOOM_DESKTOP = 0.3;
-	const GLASS_ZOOM_PHONE = 0.3;
+	// How the pieces change while the window opens: negative = zoom in, bigger pieces (-0.4 = 40% fewer by the time it
+	// fills the screen), so the grid sits on big calm glass like the about page's, not a busy small pattern.
+	const GLASS_ZOOM_DESKTOP = -0.4;
+	const GLASS_ZOOM_PHONE = -0.4;
 	const GRID_KICK = 2; // how fast the grid enters right after the window is gone (1 = steady, higher = snappier)
 	const GRID_DELAY = 0; // extra t after the window covers the screen before the grid starts (negative = before)
 	const GRID_ZOOM_FROM = 0.92; // grid size when it starts rising
@@ -209,7 +245,7 @@ const rise = (u: number, m: number) =>
 	});
 </script>
 
-<svelte:window onhashchange={() => toHash(location.hash.slice(1))} bind:scrollY bind:innerWidth />
+<svelte:window onhashchange={() => toHash(location.hash.slice(1))} onclickcapture={onclick} bind:scrollY bind:innerWidth />
 <div class="pointer-events-none invisible fixed top-0 h-lvh w-0" bind:this={lvh} bind:clientHeight={innerHeight}></div>
 
 {#if current}
@@ -259,7 +295,11 @@ const rise = (u: number, m: number) =>
 					<h2 class="mb-[26px] max-w-[390px] text-[19px] leading-[132%] font-medium uppercase md:mb-[30px] md:max-w-[450px] md:text-[20px] lg:mb-[36px] lg:max-w-[490px] lg:text-[24px]">
 						Mirrors, windows &amp; commissions
 					</h2>
-					<button onclick={openContact} class="rounded-full px-[36px] py-[18px] text-[15px] leading-[120%] font-medium tracking-[1.85px] uppercase shadow-[inset_0_0_0_2px_currentColor] transition-all duration-300 hover:bg-foreground hover:text-background lg:px-[40px] lg:py-[20px] lg:text-[16px]">Let's connect</button>
+					<!-- phones: stacked, same width, centred under the centred text; md+: side by side -->
+					<div class="flex w-full max-w-[280px] flex-col gap-3 md:w-auto md:max-w-none md:flex-row">
+						<a href="{resolve('/')}#work" data-sveltekit-noscroll class="{heroPill} text-center">See the work</a>
+						<button onclick={openContact} class={heroPill}>Let's connect</button>
+					</div>
 				</div>
 
 				<!-- the grid's top meets the top of the screen after one screen of scrolling; hidden on short phones,

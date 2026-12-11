@@ -84,7 +84,7 @@
 			}
 			return {
 				...s, u_seed: 7, u_streak: 0.5, u_rough: 0.5, u_drift: 0,
-				u_leadCol: [0.13, 0.12, 0.11], u_clearCol: [0.9, 0.93, 0.92], ...extra
+				u_leadCol: [0.06, 0.055, 0.05], u_clearCol: [0.9, 0.93, 0.92], ...extra
 			};
 		});
 		return stop ?? undefined;

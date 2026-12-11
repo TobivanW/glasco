@@ -14,10 +14,9 @@ Read this before changing anything visual.
   not white light. Light follows the mouse on desktop only (not touch).
 - **Type and buttons.** Host Grotesk, uppercase labels with wide tracking (`tracking-[1.85px]`), a short 12px rule
   under section labels. Buttons are outline pills (`rounded-full`, inset 2px `currentColor` ring) that fill on hover.
-- **Scroll story (home).** The window starts as an arch beside the title (below it on phones), zooms until it covers
-  the screen, then the grid rises over it. Zoom stops once the window has left the view, so the grid arrives without
-  much zooming. Tuning knobs are the constants at the top of `src/routes/+page.svelte`: phones get more zoom than
-  desktop. Hero text moves out of the window's way instead of overlapping it.
+- **Scroll story (home).** The window starts as an arch beside the title (below it on phones), zooms in (pieces
+  grow) until it covers the screen, then the grid rises over it. Zoom stops once the window has left the view, so the
+  grid arrives without much zooming. Tuning knobs are the constants at the top of `src/routes/+page.svelte`. Hero text moves out of the window's way instead of overlapping it.
 - **Overlays.** Native `<dialog>` with `closedby="any"`: centred modal on big screens, full-screen sheet on phones.
   Open animation via the `overlay` class and staggered `.rise` children (`--i`). No layout shift: scrollbar gutter
   is reserved and the root turns dark while a dialog is open. Modals size to their content (`h-fit`), padding
@@ -26,6 +25,10 @@ Read this before changing anything visual.
   scrolls under the header, so they stay readable.
 - **Half portfolio, half shop.** Pieces without a price are portfolio ("Let's make one like it"), priced ones are for
   sale, `sold` ones say Sold. Copy should keep both sides in mind: show what's possible, invite commissions.
+- **Tessa's taste (first feedback, Dec 2026).** Lead reads black, never silver. Scroll may change the glass's
+  colours but not morph it into other designs. Big calm pieces behind content, not a small busy pattern. She prefers
+  the organic shapes of her mirrors to straight window lines. Colours and name/logo are still open (working idea:
+  "TessGlass"); keep them easy to swap. Only for-sale pieces can be reserved.
 - **Respect reduced motion**; native scrollbars, styled thin to blend in.
 
 ## Code conventions

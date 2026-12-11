@@ -6,7 +6,7 @@
 
 	const styles = ['Organic cells', 'Geometric arcs', 'Ribbons'];
 
-	let p = $state<Params>({ ...presets['Teal round mirror'] });
+	let p = $state<Params>({ ...presets['Pebbles'] });
 	let followMouse = $state(true);
 	let panelOpen = $state(true);
 	let copied = $state(false);
@@ -28,7 +28,7 @@
 			u_glow: p.glow,
 			u_drift: p.drift,
 			u_pal: palettes[p.palette].flatMap(hex),
-			u_leadCol: p.solder ? [0.62, 0.61, 0.6] : [0.13, 0.12, 0.11],
+			u_leadCol: p.solder ? [0.62, 0.61, 0.6] : [0.06, 0.055, 0.05], // lead: same black as the site
 			u_clearCol: [0.9, 0.93, 0.92]
 		}));
 		if (!stop) failed = true;

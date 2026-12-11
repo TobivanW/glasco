@@ -169,12 +169,12 @@ void main() {
 	// Lead came: rounded bead with a highlight
 	float half_ = max(u_lead * 0.5, 0.001);
 	float t = clamp(edgePx / half_, 0.0, 1.0);
-	vec3 lead = u_leadCol * (0.75 + 0.5 * sqrt(1.0 - t * t)) + pow(1.0 - t, 6.0) * 0.18;
+	vec3 lead = u_leadCol * (0.75 + 0.5 * sqrt(1.0 - t * t)) + pow(1.0 - t, 6.0) * 0.05; // faint bead highlight: reads black, not silver
 	float m = u_lead < 0.5 ? 1.0 : smoothstep(half_ - 0.75, half_ + 0.75, edgePx);
 	col = mix(lead, col, m);
 
 	// Bloom: a bright sun spills over the lead lines, like in a photo
-	col += u_lightCol * exp(-d * d * 20.0) * 0.3 * u_glow;
+	col += u_lightCol * exp(-d * d * 20.0) * 0.3 * u_glow * mix(0.25, 1.0, m); // mostly on the glass, so the lead stays dark
 
 	o = vec4(min(col, 1.0), 1.0);
 }`;
